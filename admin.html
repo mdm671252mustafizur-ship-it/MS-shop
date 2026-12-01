@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Admin – MS Shop</title>
+  <link rel="stylesheet" href="css/admin.css">
+  <link rel="stylesheet" href="css/brand.css">
+</head>
+<body>
+  <i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i>
+
+  <div id="gate">
+    <div class="glass">
+      <div class="logo"><b>MS</b><span><span class="logo-prefix">MS</span> Shop Admin</span></div>
+      <h1 class="gate-title">Admin sign in</h1>
+      <p class="who gate-copy">Only the store owner’s verified email can enter.</p>
+      <label for="g-email">Email</label><input id="g-email" type="email" autocomplete="email">
+      <label for="g-pass" class="password-label">Password</label><input id="g-pass" type="password" autocomplete="current-password">
+      <button class="btn gate-button" id="g-btn">Sign in</button>
+      <div class="err" id="g-err" role="alert"></div>
+    </div>
+  </div>
+
+  <div id="app" hidden>
+    <aside class="glass" id="menu" aria-label="Admin navigation">
+      <div class="logo"><b>MS</b>Admin</div>
+      <button class="nav" data-v="dash">Dashboard</button>
+      <button class="nav" data-v="orders">Orders</button>
+      <button class="nav" data-v="products">Products</button>
+      <button class="nav" data-v="coupons">Coupons</button>
+      <button class="nav" data-v="users">Customers</button>
+      <button class="nav" data-v="visitors">Visitors</button>
+      <button class="nav" data-v="comments">Comments &amp; Reviews</button>
+      <button class="nav" data-v="delivery">Delivery Charge</button>
+      <button class="nav" data-v="thana">Thana Charge</button>
+      <button class="nav" data-v="contact">Contact Info</button>
+      <div class="sp"></div>
+      <button class="nav" id="out">Sign out</button>
+    </aside>
+    <main>
+      <div class="bar">
+        <div class="r"><button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button><h1 id="title"></h1></div>
+        <div class="bar-actions"><span class="who" id="who"></span><a class="btn s back-shop" href="index.html">Back to Shop</a></div>
+      </div>
+      <div id="view"></div>
+    </main>
+  </div>
+  <div class="scrim" id="scrim"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/shop-ui.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

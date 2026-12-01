@@ -1,0 +1,53 @@
+.account-layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:22px;align-items:start}.profile-head{display:flex;align-items:center;gap:16px;margin-bottom:22px}.profile-avatar{width:70px;height:70px;border-radius:50%;display:grid;place-items:center;background:#eaf3ed;color:var(--green);font-size:24px;font-weight:800}.profile-head h2{margin:0 0 5px;font:700 18px var(--serif)}.profile-head p{margin:0;color:var(--muted);font-size:12px}.order-card{margin-bottom:14px;padding:18px;border:1px solid #e8ece9;border-radius:5px;background:#fff}.order-card-head{display:flex;justify-content:space-between;gap:14px;align-items:center;padding-bottom:13px;border-bottom:1px solid #edf0ed}.order-card-head strong{font-size:12px}.order-card-head small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.order-card-items{padding:12px 0;color:#69746c;font-size:11px;line-height:1.7}.order-card-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;font-weight:700}.address-card,.coupon-card{position:relative;padding:18px;border:1px solid #e5ebe6;border-radius:5px;background:#fff}.address-card.default{border-color:#9dc5ad;background:#fbfefb}.address-card p{margin:7px 0;color:#69746c;font-size:12px;line-height:1.6}.card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.coupon-card{border-left:4px solid var(--green);background:#f8fbf8}.coupon-discount{font:800 25px var(--serif);color:var(--green)}.coupon-code{display:inline-block;margin:11px 0;padding:7px 10px;border:1px dashed #a8b9ad;border-radius:4px;font-size:12px;font-weight:800;letter-spacing:1px}.coupon-card p{color:var(--muted);font-size:11px}.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:15px 0;border-bottom:1px solid #edf0ed;font-size:12px}.toggle-row input{width:18px;height:18px;accent-color:var(--green)}.success-message{color:var(--green);font-size:12px}.cart-layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:22px;align-items:start}.coupon-form{display:flex;gap:8px;margin-top:14px}.coupon-form input{min-width:0;flex:1;padding:10px;border:1px solid #dfe5e0;border-radius:4px;font-size:12px}.address-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+@media(max-width:760px){.account-layout,.cart-layout{grid-template-columns:1fr}.card-grid{grid-template-columns:1fr}.profile-head{align-items:flex-start}.order-card-head{align-items:flex-start}}
+
+/* Profile page content */
+.profile-page{max-width:912px;padding:16px 16px 40px;color:#1c1840;font:16px/1.5 var(--sans)}
+.profile-card{position:relative;overflow:hidden;background:#fff;border:1px solid #dedbf3;border-radius:24px;box-shadow:0 18px 44px -30px rgba(60,40,160,.35)}
+.profile-hero{margin-bottom:16px}
+.profile-cover{height:110px;background:linear-gradient(120deg,#14b8a6,#7c6cf2,#ff6fb1,#14b8a6);background-size:300% 100%;animation:profile-flow 8s linear infinite}
+.profile-cover.has-image{background-size:cover;background-position:center;animation:none}
+.profile-cover-actions{position:absolute;top:12px;right:12px;z-index:2;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.profile-soft-button{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:0;border-radius:12px;background:rgba(255,255,255,.94);color:#3b2f9e;font-weight:600;font-size:13px;cursor:pointer;box-shadow:0 6px 16px -8px rgba(30,20,90,.5)}
+.profile-soft-button svg{display:block;width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.profile-danger-button,.profile-remove-photo{color:#c62828}
+.profile-admin-stamp{position:absolute;right:20px;top:112px;z-index:2;width:84px;height:84px;color:#c62828;opacity:.9;transform:rotate(-14deg);pointer-events:none}
+.profile-admin-stamp svg{display:block;width:100%;height:100%;overflow:visible}
+.profile-hero-content{display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin-top:-44px;padding:0 24px 22px}
+.profile-avatar-wrap{position:relative;flex:none;width:92px;height:92px}
+.profile-avatar-large{width:92px;height:92px;overflow:hidden;display:grid;place-items:center;border:5px solid #fff;border-radius:50%;background:linear-gradient(135deg,#7c6cf2,#ff6fb1);color:#fff;font-size:38px;font-weight:700;box-shadow:0 14px 30px -12px #7c6cf2}
+.profile-avatar-large img{width:100%;height:100%;object-fit:cover}
+.profile-camera{position:absolute;right:-4px;bottom:0;width:36px;height:36px;display:grid;place-items:center;padding:0;line-height:0;border:3px solid #fff;border-radius:50%;background:#3b2f9e;color:#fff;cursor:pointer}
+.profile-camera svg{display:block;width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.profile-verified-badge{display:inline-flex;align-items:center;gap:6px;margin-bottom:4px;color:#15803d;font-size:12px;font-weight:700}
+.profile-verified-badge svg{width:18px;height:18px;flex:none}
+.profile-identity h1{margin:0;font-size:26px;line-height:1.2}
+.profile-identity p{margin:2px 0 0;color:#6b6892;font-size:14px;overflow-wrap:anywhere}
+.profile-admin-link{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:11px 18px;border-radius:14px;background:linear-gradient(135deg,#1f1850,#3b2f9e);color:#fff;font-weight:700;font-size:15px;box-shadow:0 12px 26px -12px #3b2f9e}
+.profile-admin-link svg{flex:none}
+.profile-remove-photo{display:block;margin-top:4px;padding:4px 0;border:0;background:none;font-size:13px;font-weight:600;cursor:pointer}
+.profile-verify-warning{--y:#ffd166;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px;padding:14px 18px;border:1px solid var(--y);border-radius:16px;background:#fff7e0;font-size:14px}
+.profile-information{padding:24px}
+.profile-information h2{margin:0 0 4px;font-size:19px}
+.profile-subtitle{margin:0 0 16px;color:#6b6892;font-size:14px}
+.profile-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}
+.profile-form-grid label{display:block;margin:12px 0 6px;font-size:13px;font-weight:600}
+.profile-form-grid input,.profile-form-grid select{width:100%;padding:13px 15px;border:1px solid #dedbf3;border-radius:14px;background:#fff;color:#1c1840;font:inherit}
+.profile-form-grid input:disabled,.profile-form-grid select:disabled{background:#f6f5fc;color:#1c1840;-webkit-text-fill-color:#1c1840;opacity:1;cursor:default}
+.profile-form-grid select:disabled:has(option[value=""]:checked){color:#6b6892;-webkit-text-fill-color:#6b6892}
+.profile-form-grid #profileEmailInput:disabled{color:#6b6892;-webkit-text-fill-color:#6b6892}
+.profile-form-grid input:focus,.profile-form-grid select:focus{outline:0;border-color:#7c6cf2;box-shadow:0 0 0 4px rgba(124,108,242,.18),0 0 22px -6px #14b8a6}
+.profile-full{grid-column:1/-1}
+.profile-location-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 14px}
+.profile-button-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.profile-button{display:inline-flex;align-items:center;gap:8px;padding:13px 22px;border:0;border-radius:14px;background:linear-gradient(90deg,#14b8a6,#7c6cf2,#ff6fb1,#14b8a6);background-size:300% 100%;color:#fff;font-weight:700;cursor:pointer;box-shadow:0 12px 28px -12px #7c6cf2;animation:profile-flow 5s linear infinite;transition:transform .15s}
+.profile-button:hover{transform:translateY(-2px)}
+.profile-button-soft,.profile-button-muted{padding:9px 14px;background:#ece9ff;color:#3b2f9e;box-shadow:none;animation:none;font-size:14px}
+.profile-button:disabled{opacity:.7;cursor:wait}
+.profile-toast{position:fixed;left:50%;bottom:24px;z-index:80;padding:12px 18px;border-radius:14px;background:#1f1850;color:#fff;font-weight:600;opacity:0;pointer-events:none;transform:translate(-50%,8px);transition:opacity .25s,transform .25s}
+.profile-toast.on{opacity:1;transform:translate(-50%,0)}
+.profile-page [hidden]{display:none!important}
+@keyframes profile-flow{to{background-position:300% 0}}
+@media(max-width:560px){.profile-page{padding:16px 16px 40px}.profile-form-grid,.profile-location-grid{grid-template-columns:1fr}.profile-hero-content{padding:0 16px 18px}.profile-information{padding:18px}.profile-identity h1{font-size:22px}.profile-full{grid-column:auto}.profile-location-grid{grid-column:auto}}
+@media(prefers-reduced-motion:no-preference){.profile-admin-link{transition:transform .2s,box-shadow .25s}.profile-admin-link:hover{transform:translateY(-2px);box-shadow:0 10px 22px -12px #7c6cf2}}
+@media(prefers-reduced-motion:reduce){.profile-cover,.profile-button{animation:none}.profile-button,.profile-toast{transition:none}}

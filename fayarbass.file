@@ -1,0 +1,195 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+        function admin() {
+      return signedIn()
+        && request.auth.token.get('email', '') == 'mdm671252mustafizur@gmail.com'
+        && request.auth.token.get('email_verified', false) == true;
+    }
+
+    function owns(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    function validOrderStatus(status) {
+      return status in ['Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled'];
+    }
+
+    match /users/{userId} {
+      allow read: if owns(userId) || admin();
+            allow create: if (owns(userId) || admin())
+        && request.resource.data.keys().hasOnly([
+                    'name', 'phone', 'email', 'division', 'district', 'thana',
+          'address', 'addresses', 'photo', 'cover', 'profileAddressId', 'updatedAt', 'role'
+
+        ])
+        && (admin() || !request.resource.data.keys().hasAny(['role']));
+      allow update: if (owns(userId) || admin())
+        && request.resource.data.keys().hasOnly([
+                    'name', 'phone', 'email', 'division', 'district', 'thana',
+          'address', 'addresses', 'photo', 'cover', 'profileAddressId', 'updatedAt', 'role'
+
+        ])
+        && (admin() || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role']));
+      allow delete: if admin();
+
+                  match /wishlist/{documentId} {
+        allow read, create, update, delete: if owns(userId);
+      }
+
+      match /collectedCoupons/{documentId} {
+        allow read, create, update, delete: if owns(userId);
+      }
+
+      match /usedCoupons/{documentId} {
+        allow read, create, update, delete: if owns(userId);
+      }
+
+    }
+
+    match /adminRoles/{userId} {
+      allow read: if owns(userId) || admin();
+      allow create, update, delete: if admin();
+    }
+
+    match /settings/{settingId} {
+      allow read: if true;
+      allow create, update, delete: if admin();
+    }
+
+    match /coupons/{couponId} {
+      allow read: if true;
+      allow create, update, delete: if admin();
+    }
+
+    match /products/{productId} {
+      allow read: if true;
+      allow create, update, delete: if admin();
+
+            match /reviews/{reviewId} {
+        allow read: if true;
+        allow create: if signedIn()
+          && request.auth.token.firebase.sign_in_provider != 'anonymous'
+          && reviewId == request.auth.uid
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['uid', 'name', 'rating', 'text', 'createdAt', 'updatedAt'])
+          && request.resource.data.keys().hasAll(['uid', 'name', 'rating', 'text', 'createdAt', 'updatedAt'])
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0
+          && request.resource.data.name.size() <= 50
+          && request.resource.data.rating is number
+          && request.resource.data.rating >= 1
+          && request.resource.data.rating <= 5
+          && request.resource.data.text is string
+          && request.resource.data.text.size() <= 500
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.updatedAt == request.time;
+                 allow update: if (admin()
+             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reply', 'repliedAt', 'moderatedAt', 'loved', 'hidden'])
+             && (!request.resource.data.keys().hasAny(['reply'])
+               || (request.resource.data.reply is string && request.resource.data.reply.size() <= 1000))
+             && (!request.resource.data.keys().hasAny(['repliedAt'])
+               || request.resource.data.repliedAt is timestamp)
+             && (!request.resource.data.keys().hasAny(['moderatedAt'])
+               || request.resource.data.moderatedAt is timestamp)
+             && (!request.resource.data.keys().hasAny(['loved']) || request.resource.data.loved is bool)
+             && (!request.resource.data.keys().hasAny(['hidden']) || request.resource.data.hidden is bool))
+           || (signedIn()
+             && request.auth.token.firebase.sign_in_provider != 'anonymous'
+             && reviewId == request.auth.uid
+             && resource.data.uid == request.auth.uid
+             && request.resource.data.uid == request.auth.uid
+             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'rating', 'text', 'updatedAt'])
+             && request.resource.data.name is string
+             && request.resource.data.name.size() > 0
+             && request.resource.data.name.size() <= 50
+             && request.resource.data.rating is number
+             && request.resource.data.rating >= 1
+             && request.resource.data.rating <= 5
+             && request.resource.data.text is string
+             && request.resource.data.text.size() <= 500
+             && request.resource.data.updatedAt == request.time)
+           || (signedIn()
+             && request.auth.token.firebase.sign_in_provider != 'anonymous'
+             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['loved'])
+             && request.resource.data.loved is bool);
+        allow delete: if admin() || (signedIn() && reviewId == request.auth.uid && resource.data.uid == request.auth.uid);
+      }
+
+      match /comments/{commentId} {
+        allow read: if true;
+        allow create: if signedIn()
+          && request.auth.token.firebase.sign_in_provider != 'anonymous'
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['name', 'text', 'uid', 'createdAt'])
+          && request.resource.data.keys().hasAll(['name', 'text', 'uid', 'createdAt'])
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0
+          && request.resource.data.name.size() <= 50
+          && request.resource.data.text is string
+          && request.resource.data.text.size() >= 2
+          && request.resource.data.text.size() <= 300
+          && request.resource.data.createdAt == request.time;
+                 allow update: if (admin()
+           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reply', 'repliedAt', 'moderatedAt', 'text', 'name', 'loved', 'hidden'])
+           && (!request.resource.data.keys().hasAny(['reply'])
+             || (request.resource.data.reply is string && request.resource.data.reply.size() <= 1000))
+           && (!request.resource.data.keys().hasAny(['repliedAt'])
+             || request.resource.data.repliedAt is timestamp)
+           && (!request.resource.data.keys().hasAny(['moderatedAt'])
+             || request.resource.data.moderatedAt is timestamp)
+           && (!request.resource.data.keys().hasAny(['name'])
+             || (request.resource.data.name is string
+               && request.resource.data.name.size() > 0
+               && request.resource.data.name.size() <= 50))
+           && (!request.resource.data.keys().hasAny(['text'])
+             || (request.resource.data.text is string
+               && request.resource.data.text.size() >= 2
+               && request.resource.data.text.size() <= 300))
+           && (!request.resource.data.keys().hasAny(['loved']) || request.resource.data.loved is bool)
+           && (!request.resource.data.keys().hasAny(['hidden']) || request.resource.data.hidden is bool))
+           || (signedIn()
+             && request.auth.token.firebase.sign_in_provider != 'anonymous'
+             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['loved'])
+             && request.resource.data.loved is bool);
+        allow delete: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+      }
+    }
+
+    match /orders/{orderId} {
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'Pending'
+        && request.resource.data.customer is map
+        && request.resource.data.items is list
+        && request.resource.data.total is number
+        && request.resource.data.subtotal is number
+                && request.resource.data.deliveryCharge is number
+        && request.resource.data.district is string
+        && request.resource.data.createdAt is int;
+
+      allow read: if admin() || (signedIn() && resource.data.userId == request.auth.uid);
+
+      allow update: if (admin()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+          && validOrderStatus(request.resource.data.status))
+        || (signedIn()
+          && resource.data.userId == request.auth.uid
+          && request.resource.data.userId == request.auth.uid
+          && resource.data.status in ['Processing', 'Pending']
+                    && request.resource.data.status == 'Cancelled'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'cancelledAt'])
+          && request.resource.data.keys().hasAll(['status', 'cancelledAt'])
+          && request.resource.data.cancelledAt is int
+          && resource.data.createdAt is int
+          && request.time.toMillis() < resource.data.createdAt + 1800000);
+
+      allow delete: if admin();
+    }
+  }
+}

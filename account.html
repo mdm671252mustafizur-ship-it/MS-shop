@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Account – MS Shop</title>
+<link rel="stylesheet" href="css/brand.css">
+<style>
+:root{--bg:#eaf8f4;--card:rgba(255,255,255,.72);--field:rgba(255,255,255,.9);--ink:#17202a;--mute:#66737f;--line:#d5e6e1;--pill:#1d2b3a;--pill-ink:#fff;--t:#14b8a6;--v:#7c6cf2;--p:#ff6fb1;--y:#ffd166;--err:#c62828;--ok:#15803d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1214;--card:rgba(24,32,36,.72);--field:rgba(12,18,20,.8);--ink:#eef3f2;--mute:#9db0ac;--line:#2a3a3d;--pill:#e9f7f3;--pill-ink:#10201e;--err:#ff8a80;--ok:#6fd49a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c1214;--card:rgba(24,32,36,.72);--field:rgba(12,18,20,.8);--ink:#eef3f2;--mute:#9db0ac;--line:#2a3a3d;--pill:#e9f7f3;--pill-ink:#10201e;--err:#ff8a80;--ok:#6fd49a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.5 "Hind Siliguri",system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;align-items:center;justify-content:center;padding:28px 16px;position:relative;overflow-x:hidden}
+.orb{position:fixed;border-radius:50%;filter:blur(70px);opacity:.55;pointer-events:none;z-index:0}
+.o1{width:420px;height:420px;background:var(--t);top:-120px;left:-100px}
+.o2{width:380px;height:380px;background:var(--v);bottom:-120px;right:-80px}
+.o3{width:260px;height:260px;background:var(--p);top:35%;right:12%;opacity:.4}
+.o4{width:200px;height:200px;background:var(--y);bottom:8%;left:10%;opacity:.4}
+.card{position:relative;z-index:1;width:100%;max-width:560px;background:var(--card);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid rgba(255,255,255,.55);border-radius:28px;padding:30px;box-shadow:0 30px 70px -30px rgba(60,40,160,.35),0 0 0 1px rgba(124,108,242,.08)}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.logo{font-weight:700;font-size:22px;letter-spacing:-.4px}
+.logo b{display:inline-block;padding:0 8px;margin-right:5px;border-radius:8px;color:#fff;background:linear-gradient(135deg,var(--t),var(--v) 60%,var(--p))}
+.top a{color:var(--mute);font-size:14px;text-decoration:none}
+.tabs{position:relative;display:grid;grid-template-columns:1fr 1fr;background:color-mix(in srgb,var(--v) 10%,transparent);border-radius:999px;padding:5px}
+.tab{position:relative;z-index:1;background:none;border:0;padding:12px;font:inherit;font-weight:600;color:var(--mute);cursor:pointer;border-radius:999px}
+.tab[aria-selected="true"]{color:var(--pill-ink)}
+.ind{position:absolute;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);background:var(--pill);border-radius:999px;box-shadow:0 8px 20px -8px var(--v)}
+.tabs.up .ind{transform:translateX(100%)}
+.head{margin:26px 0 18px}
+.head small{color:var(--v);font-weight:600;font-size:14px}
+h1{font-size:30px;line-height:1.2;margin:4px 0 6px}
+.sub{color:var(--mute);margin:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}
+.full{grid-column:1/-1}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 6px}
+label i{color:var(--p);font-style:normal}
+input[type=text],input[type=email],input[type=tel],input[type=password]{width:100%;padding:13px 15px;font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:14px}
+input::placeholder{color:var(--mute);opacity:.7}
+input:focus{outline:0;border-color:var(--v);box-shadow:0 0 0 4px color-mix(in srgb,var(--v) 20%,transparent),0 0 24px -4px color-mix(in srgb,var(--t) 55%,transparent)}
+button:focus-visible,a:focus-visible,.chk input:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.pw{position:relative}
+.pw button{position:absolute;right:8px;top:8px;bottom:8px;padding:0 10px;background:none;border:0;color:var(--mute);font:inherit;font-size:13px;cursor:pointer}
+.meter{height:5px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;border-radius:5px;background:var(--err)}
+.meter-t{font-size:13px;color:var(--mute);min-height:20px;margin-top:3px}
+.chk{display:flex;gap:10px;align-items:center;margin:14px 0 0;font-size:14px;font-weight:400;color:var(--mute)}
+.chk input{width:18px;height:18px;accent-color:var(--v)}
+.row{display:flex;justify-content:flex-end;margin-top:12px;font-size:14px}
+.row a{color:var(--v);font-weight:600;cursor:pointer}
+.btn{position:relative;overflow:hidden;width:100%;margin-top:20px;padding:15px;border:0;border-radius:16px;color:#fff;font:inherit;font-weight:700;font-size:16px;cursor:pointer;background:linear-gradient(90deg,var(--t),var(--v),var(--p),var(--t));background-size:300% 100%;box-shadow:0 12px 30px -10px var(--v),0 0 28px -6px var(--t)}
+.btn::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.4) 50%,transparent 70%);transform:translateX(-120%)}
+.btn:hover::before{transform:translateX(120%)}
+.btn:disabled{opacity:.8;cursor:wait}
+.btn:disabled::after{content:"";display:inline-block;width:14px;height:14px;margin-left:10px;vertical-align:-2px;border:2px solid #fff;border-right-color:transparent;border-radius:50%}
+.btn.g{background:var(--field);color:var(--ink);border:1px solid var(--line);box-shadow:none;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:10px}
+.btn.g::before{display:none}
+.or{display:flex;align-items:center;gap:12px;color:var(--mute);font-size:14px;margin-top:18px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.msg{margin-top:14px;padding:11px 14px;border-radius:12px;font-size:14px;display:none;background:var(--field)}
+.msg.err{display:block;color:var(--err);border:1px solid var(--err)}
+.msg.ok{display:block;color:var(--ok);border:1px solid var(--ok)}
+.fine{font-size:13px;color:var(--mute);margin:18px 0 0;text-align:center}
+[hidden]{display:none!important}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.card{padding:22px;border-radius:22px}h1{font-size:26px}}
+@media(prefers-reduced-motion:no-preference){
+.o1{animation:drift 12s ease-in-out infinite alternate}.o2{animation:drift 14s ease-in-out -4s infinite alternate}
+.o3{animation:drift 10s ease-in-out -2s infinite alternate}.o4{animation:drift 13s ease-in-out -6s infinite alternate}
+@keyframes drift{to{transform:translate(50px,-60px) scale(1.15)}}
+.card{animation:pop .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes pop{from{opacity:0;transform:translateY(26px) scale(.97)}to{opacity:1;transform:none}}
+.ind{transition:transform .4s cubic-bezier(.3,1.3,.5,1)}
+.tab{transition:color .25s}
+section{animation:swap .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes swap{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+input{transition:border-color .2s,box-shadow .25s}
+.btn{animation:flow 5s linear infinite;transition:transform .15s,box-shadow .25s}
+@keyframes flow{to{background-position:300% 0}}
+.btn:hover{transform:translateY(-2px);box-shadow:0 16px 36px -10px var(--v),0 0 40px -4px var(--p)}
+.btn:hover::before{transition:transform .7s}
+.btn.g{animation:none}
+.btn.g:hover{box-shadow:0 10px 24px -12px var(--v);border-color:var(--v)}
+.btn:active{transform:scale(.98)}
+.btn:disabled::after{animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.msg.err{animation:shake .4s}.msg.ok{animation:swap .4s}
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.meter i{transition:width .3s,background .3s}
+}
+</style>
+</head>
+<body>
+<i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i><i class="orb o4"></i>
+<main class="card">
+  <div class="top"><div class="logo"><b>MS</b><span><span class="logo-prefix">MS</span> Shop</span></div><a href="index.html">Back to shop</a></div>
+
+  <div class="tabs" role="tablist">
+    <span class="ind"></span>
+    <button class="tab" role="tab" id="t-in" aria-selected="true">Sign in</button>
+    <button class="tab" role="tab" id="t-up" aria-selected="false">Create account</button>
+  </div>
+
+  <section id="v-in">
+    <div class="head"><small>Welcome back to MS Shop</small><h1>Sign in to your account</h1><p class="sub">Track orders and check out faster.</p></div>
+    <label for="in-email">Email address <i>*</i></label>
+    <input id="in-email" type="email" autocomplete="email" placeholder="you@example.com">
+    <label for="in-pass">Password <i>*</i></label>
+    <div class="pw"><input id="in-pass" type="password" autocomplete="current-password" placeholder="Your password"><button type="button" data-eye="in-pass">Show</button></div>
+    <div class="row"><a id="forgot" tabindex="0">Forgot password?</a></div>
+    <button class="btn" id="b-in">Sign in</button>
+    <div class="or">or</div>
+    <button class="btn g" id="g-in"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Continue with Google</button>
+  </section>
+
+  <section id="v-up" hidden>
+    <div class="head"><small>Welcome to MS Shop</small><h1>Create your account</h1><p class="sub">Sign up for a smoother, more personal shopping experience.</p></div>
+    <div class="grid">
+      <div><label for="up-name">Full name <i>*</i></label><input id="up-name" type="text" autocomplete="name" placeholder="Your full name"></div>
+      <div><label for="up-phone">Phone number <i>*</i></label><input id="up-phone" type="tel" autocomplete="tel" placeholder="01XXXXXXXXX"></div>
+      <div class="full"><label for="up-email">Email address <i>*</i></label><input id="up-email" type="email" autocomplete="email" placeholder="you@example.com"></div>
+      <div><label for="up-pass">Password <i>*</i></label>
+        <div class="pw"><input id="up-pass" type="password" autocomplete="new-password" placeholder="At least 8 characters"><button type="button" data-eye="up-pass">Show</button></div>
+        <div class="meter"><i id="m-bar"></i></div><div class="meter-t" id="m-txt"></div></div>
+      <div><label for="up-pass2">Confirm password <i>*</i></label><input id="up-pass2" type="password" autocomplete="new-password" placeholder="Enter your password again"></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="up-terms"> I agree to the Terms &amp; Conditions</label>
+    <button class="btn" id="b-up">Create account</button>
+  </section>
+
+  <div id="msg" class="msg" role="alert"></div>
+  <p class="fine">We will send a verification link to your email after sign up.</p>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/shop-ui.js"></script>
+<script>
+const firebaseConfig = window.MS_FIREBASE_CONFIG;
+const requestedRedirect = new URLSearchParams(location.search).get("redirect") || "";
+const REDIRECT_AFTER_LOGIN = /^(?:checkout|cart|profile|address|orders|wishlist|coupons|settings|admin|index|product)\.html(?:[?#].*)?$/.test(requestedRedirect) ? requestedRedirect : "account.html";
+
+const $ = id => document.getElementById(id);
+const configured = !firebaseConfig.apiKey.startsWith("YOUR_");
+let auth = null, db = null;
+if (configured && window.firebase) {
+  firebase.initializeApp(firebaseConfig);
+  auth = firebase.auth();
+  db = firebase.firestore();
+    window.ShopFirebase = { auth, db };
+}
+if(auth)auth.onAuthStateChanged(()=>window.ShopUI?.showContent());
+else window.ShopUI?.showContent();
+
+function show(text, type){ const m=$("msg"); m.className="msg"; void m.offsetWidth; m.textContent=text; m.className="msg "+type; }
+function clear(){ $("msg").className="msg"; }
+function busy(btn,on){ btn.disabled=on; if(on)window.ShopUI?.showDotsLoader('Signing in…'); else window.ShopUI?.hideDotsLoader(); }
+
+function tab(which){
+  const up = which==="up";
+  $("v-in").hidden = up; $("v-up").hidden = !up;
+  document.querySelector(".tabs").classList.toggle("up", up);
+  $("t-in").setAttribute("aria-selected", String(!up));
+  $("t-up").setAttribute("aria-selected", String(up));
+  clear();
+}
+$("t-in").onclick=()=>tab("in");
+$("t-up").onclick=()=>tab("up");
+
+document.querySelectorAll("[data-eye]").forEach(b=>{
+  b.onclick=()=>{ const i=$(b.dataset.eye); const h=i.type==="password"; i.type=h?"text":"password"; b.textContent=h?"Hide":"Show"; };
+});
+
+function friendly(e){
+  const m = {
+    "auth/invalid-credential":"Email or password is wrong. Check both and try again.",
+    "auth/wrong-password":"Email or password is wrong. Check both and try again.",
+    "auth/user-not-found":"No account uses this email. Create an account first.",
+    "auth/email-already-in-use":"This email already has an account. Sign in instead.",
+    "auth/weak-password":"Use a password with at least 8 characters.",
+    "auth/invalid-email":"Enter a valid email address.",
+    "auth/too-many-requests":"Too many attempts. Wait a few minutes and try again.",
+    "auth/popup-closed-by-user":"The Google window was closed before finishing."
+  };
+  return m[e.code] || "Something went wrong. Try again.";
+}
+function needConfig(){ show("Add your Firebase config in the script to turn on sign in. The form is ready.", "err"); }
+
+$("up-pass").addEventListener("input", () => {
+  const v=$("up-pass").value; let s=0;
+  if(v.length>=8) s++; if(/[A-Z]/.test(v)&&/[a-z]/.test(v)) s++; if(/\d/.test(v)) s++; if(/[^A-Za-z0-9]/.test(v)) s++;
+  const lv=[["","0%","var(--err)"],["Weak","25%","var(--err)"],["Fair","50%","var(--y)"],["Good","75%","var(--t)"],["Strong","100%","var(--ok)"]][v?s||1:0];
+  $("m-txt").textContent=lv[0]; $("m-bar").style.width=lv[1]; $("m-bar").style.background=lv[2];
+});
+
+$("b-in").onclick = async () => {
+  clear();
+  const email=$("in-email").value.trim(), pass=$("in-pass").value;
+  if(!email||!pass) return show("Enter your email and password.","err");
+  if(!auth) return needConfig();
+  busy($("b-in"),true);
+  try{ await auth.signInWithEmailAndPassword(email,pass); location.href = REDIRECT_AFTER_LOGIN; }
+  catch(e){ show(friendly(e),"err"); }
+  busy($("b-in"),false);
+};
+
+$("g-in").onclick = async () => {
+  clear();
+  if(!auth) return needConfig();
+    window.ShopUI?.showDotsLoader('Signing in…');
+  try{
+    const r = await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+    if(r.additionalUserInfo.isNewUser){
+      await db.collection("users").doc(r.user.uid).set({ name: r.user.displayName || "", phone: "", email: r.user.email || "", updatedAt: Date.now() });
+    }
+    location.href = REDIRECT_AFTER_LOGIN;
+    }catch(e){ show(friendly(e),"err"); }
+  finally{window.ShopUI?.hideDotsLoader()}
+};
+
+$("forgot").onclick = async () => {
+  clear();
+  const email=$("in-email").value.trim();
+  if(!email) return show("Type your email above, then tap Forgot password.","err");
+  if(!auth) return needConfig();
+    window.ShopUI?.showDotsLoader('Sending reset link…');
+  try{ await auth.sendPasswordResetEmail(email); show("Reset link sent. Check your inbox.","ok"); }
+  catch(e){ show(friendly(e),"err"); }
+  finally{window.ShopUI?.hideDotsLoader()}
+};
+
+$("b-up").onclick = async () => {
+  clear();
+  const name=$("up-name").value.trim(), phone=$("up-phone").value.trim(),
+        email=$("up-email").value.trim(), p1=$("up-pass").value, p2=$("up-pass2").value;
+  if(name.length<2) return show("Enter your full name.","err");
+  if(!/^(\+?88)?01[3-9]\d{8}$/.test(phone)) return show("Enter a valid Bangladeshi phone number, like 01XXXXXXXXX.","err");
+  if(!/^\S+@\S+\.\S+$/.test(email)) return show("Enter a valid email address.","err");
+  if(p1.length<8) return show("Use a password with at least 8 characters.","err");
+  if(p1!==p2) return show("The two passwords do not match.","err");
+  if(!$("up-terms").checked) return show("Tick the box to accept the Terms & Conditions.","err");
+  if(!auth) return needConfig();
+    busy($("b-up"),true);
+  try{
+    const c = await auth.createUserWithEmailAndPassword(email,p1);
+    await db.collection("users").doc(c.user.uid).set({ name, phone, email, updatedAt: Date.now() });
+    await c.user.sendEmailVerification();
+    show("Account created. We sent a verification link to your email.","ok");
+    setTimeout(()=>{ location.href = REDIRECT_AFTER_LOGIN; }, 2500);
+  }catch(e){ show(friendly(e),"err"); }
+    busy($("b-up"),false);
+};
+</script>
+</body>
+</html>

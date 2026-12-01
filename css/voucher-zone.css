@@ -1,0 +1,25 @@
+.voucher-zone{--vz-ink:var(--ink,#24213d);--vz-muted:var(--mute,#716d86);--vz-line:var(--line,#e7e3ef);--vz-card:var(--card,#fff);--vz-tint:var(--tint,#ece9ff);--vz-deep:var(--deep,#3b2f9e);max-width:1100px;margin:24px auto;padding:18px;border:1px solid var(--vz-line);border-radius:18px;background:var(--vz-card);color:var(--vz-ink)}
+.voucher-zone[hidden]{display:none}
+.voucher-zone-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px}
+.voucher-zone-head h2{margin:0;font-size:clamp(18px,2.2vw,23px);line-height:1.25}
+.voucher-zone-head p{margin:4px 0 0;color:var(--vz-muted);font-size:13px}
+.voucher-track{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:164px;align-items:stretch;gap:12px;padding:2px 10px 10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
+.voucher-card{--vz-scallop:8px;position:relative;display:flex;min-width:0;width:100%;height:100%;min-height:0;overflow:hidden;isolation:isolate;filter:drop-shadow(0 6px 9px #3b2f9e1c);background:var(--vz-card);color:var(--vz-ink);-webkit-mask:radial-gradient(circle at 0 12px,transparent 0 var(--vz-scallop),#000 calc(var(--vz-scallop) + .5px)) 0 0/100% 24px repeat-y,radial-gradient(circle at 100% 12px,transparent 0 var(--vz-scallop),#000 calc(var(--vz-scallop) + .5px)) 0 0/100% 24px repeat-y;-webkit-mask-composite:source-in;mask:radial-gradient(circle at 0 12px,transparent 0 var(--vz-scallop),#000 calc(var(--vz-scallop) + .5px)) 0 0/100% 24px repeat-y,radial-gradient(circle at 100% 12px,transparent 0 var(--vz-scallop),#000 calc(var(--vz-scallop) + .5px)) 0 0/100% 24px repeat-y;mask-composite:intersect}
+.voucher-left{position:relative;z-index:1;flex:0 0 76px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:5px;background:linear-gradient(155deg,#4fb3bf,#4a8fd4);color:#fff;text-align:center}
+.voucher-big{max-width:100%;font-size:clamp(15px,1.8vw,21px);font-weight:900;line-height:1;letter-spacing:-.35px;overflow-wrap:anywhere}
+.voucher-off{font-size:9px;font-weight:800;letter-spacing:.12em;line-height:1.1}
+.voucher-right{position:relative;z-index:1;display:flex;flex:1;flex-direction:column;justify-content:center;gap:4px;min-width:0;padding:5px 8px;border-left:2px dashed var(--vz-line)}
+.voucher-title{display:-webkit-box;margin:0;overflow:hidden;color:var(--vz-ink);font-size:13px;font-weight:800;line-height:1.25;overflow-wrap:anywhere;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.voucher-description{display:-webkit-box;margin:0;overflow:hidden;color:var(--vz-muted);font-size:10.5px;line-height:1.3;overflow-wrap:anywhere;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.voucher-meta{display:flex;flex-wrap:wrap;gap:2px 7px;min-width:0;color:var(--vz-muted);font-size:9.5px;line-height:1.25}
+.voucher-meta span{min-width:0;overflow-wrap:anywhere}
+.voucher-code{display:inline-block;max-width:100%;overflow:hidden;padding:4px 5px;border:1px dashed var(--vz-line);border-radius:5px;background:var(--vz-tint);color:var(--vz-deep);font:700 10px/1.2 var(--sans,system-ui,sans-serif);letter-spacing:.04em;text-overflow:ellipsis;white-space:nowrap}
+.voucher-collect{align-self:flex-start;min-height:28px;padding:4px 6px;border:0;border-radius:6px;background:var(--vz-deep);color:#fff;font:700 10.5px/1.2 var(--sans,system-ui,sans-serif);cursor:pointer;transition:filter .18s,transform .18s}
+.voucher-collect:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px)}
+.voucher-collect:focus-visible{outline:3px solid var(--y,#ffd166);outline-offset:2px}
+.voucher-collect:disabled{background:#8c88a0;cursor:default}
+.voucher-zone-status{margin:6px 2px 0;color:var(--vz-muted);font-size:13px}
+.voucher-zone-status:empty{display:none}
+@media(max-width:760px){.voucher-zone{margin:18px 0;padding:14px}.voucher-track{grid-template-columns:repeat(2,minmax(230px,1fr));grid-auto-rows:160px;gap:10px}.voucher-left{flex-basis:70px}}
+@media(max-width:520px){.voucher-zone{padding:12px;border-radius:15px}.voucher-zone-head{align-items:flex-start}.voucher-track{grid-template-columns:minmax(0,1fr);grid-auto-rows:156px;gap:9px;padding-inline:9px}.voucher-card{max-width:100%}.voucher-left{flex-basis:68px}.voucher-right{padding:5px 7px}}
+@media(prefers-reduced-motion:reduce){.voucher-track{scroll-behavior:auto}.voucher-collect{transition:none}}
