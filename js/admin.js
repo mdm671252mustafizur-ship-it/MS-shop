@@ -14,7 +14,7 @@ if(window.firebase&&firebaseConfig.apiKey&&!firebaseConfig.apiKey.startsWith("YO
     live=true;
   }catch(error){console.error("Firebase initialization failed.",error)}
 }
-let view="dash",D={products:[],orders:[],coupons:[],users:[],settings:{},adminAttempts:[]},edit=null,couponEdit=null,q="",productImages=[],searchTimer,securityPane="",securityAttemptsLoading=false;
+let view="dash",D={products:[],orders:[],coupons:[],users:[],visits:[],settings:{},adminAttempts:[]},edit=null,couponEdit=null,q="",productImages=[],searchTimer,securityPane="",securityAttemptsLoading=false;
 const now=Date.now(),day=864e5;
 const DEMO={
   products:[
@@ -37,14 +37,15 @@ const localRead=(key,fallback)=>{try{const value=JSON.parse(localStorage.getItem
 function toast(message){const element=$("toast");element.textContent=message;element.classList.add("on");clearTimeout(toast.timer);toast.timer=setTimeout(()=>element.classList.remove("on"),2400)}
 function asRows(snapshot){return snapshot.docs.map(doc=>({id:doc.id,...doc.data()}))}
 async function load(){
-  const collections=["products","orders","coupons","users"];
-  const storageKeys={products:"msshop-products",orders:"msshop-orders",coupons:"msshop-coupons",users:"msshop-users"};
+  const collections=["products","orders","coupons","users","visits"];
+  const storageKeys={products:"msshop-products",orders:"msshop-orders",coupons:"msshop-coupons",users:"msshop-users",visits:"msshop-visits"};
   const readLocalRows=name=>localRead(storageKeys[name],[]);
   const applyLocalFallback=()=>{
     D.products=readLocalRows("products");
     D.orders=readLocalRows("orders");
     D.coupons=readLocalRows("coupons");
     D.users=readLocalRows("users");
+    D.visits=[];
     const settings=localRead("msshop-store-settings",{});
     D.settings=settings&&typeof settings==="object"&&!Array.isArray(settings)?{...DEMO.settings,...settings}:{...DEMO.settings};
     D.adminAttempts=localRead("msshop-admin-attempts",[]);
@@ -59,6 +60,7 @@ async function load(){
     D.orders=localRead("msshop-orders",D.orders);
     D.settings={...D.settings,...localRead("msshop-store-settings",{})};
     D.users=localRead("msshop-users",D.users);
+    D.visits=[];
     D.reviews=localRead("msshop-reviews",[]);
     D.comments=localRead("msshop-comments",[]);
     D.adminAttempts=localRead("msshop-admin-attempts",[]);
@@ -264,25 +266,25 @@ let commentsTab="reviews",commentsFilter="All",visibleComments=[],visitorPeriod=
    const filter=$("commentFilter");if(filter)filter.onchange=()=>{commentsFilter=filter.value;render()};
        document.querySelectorAll("[data-comment-action]").forEach(button=>button.onclick=async()=>{const item=visibleComments[Number(button.dataset.index)];if(!item)return;button.disabled=true;window.ShopUI?.showDotsLoader('Saving changes…');try{await updateCommentAction(button.dataset.commentAction,item,commentsTab==="reviews")}catch(error){toast("Could not update: "+(error.code||error.message||"Permission or connection error"));button.disabled=false}finally{window.ShopUI?.hideDotsLoader()}});
  }
- function demoVis(){const a=[];for(let i=0;i<160;i++){const bot=i%7===0,p=bot?1:1+Math.floor(Math.random()*4);a.push({vid:"v"+(i%90),start:Date.now()-Math.random()*7*864e5,pages:p,engaged:!bot&&(p>1||Math.random()>.45),bot,device:["mobile","mobile","mobile","desktop","tablet"][i%5],ref:["","","facebook.com","google.com","instagram.com"][i%5],landing:["/","/","/product.html","/shop.html"][i%4],newv:i%3!==0});}return a;}
- V.visitors=function(){
-   if(!Array.isArray(D.visitorsDemo))D.visitorsDemo=demoVis();
-   const start=visitorWindows[visitorPeriod](),all=D.visitorsDemo.filter(item=>item.start>=start),humans=all.filter(item=>!item.bot),bots=all.length-humans.length;
-   const unique=new Set(humans.map(item=>item.vid)).size,bounced=humans.filter(item=>(item.pages||1)<2&&!item.engaged).length,bounce=humans.length?Math.round(bounced/humans.length*100):0;
-   const avgPages=humans.length?(humans.reduce((sum,item)=>sum+(item.pages||1),0)/humans.length).toFixed(1):"0",newVisitors=humans.filter(item=>item.newv).length;
-   const today=visitorPeriod==="Today",count=today?24:visitorPeriod==="7 days"?7:30,unit=today?36e5:day;
-   const buckets=Array.from({length:count},(_,index)=>{const date=new Date(start+index*unit);return{label:today?date.getHours()+"h":visitorPeriod==="7 days"?date.toLocaleDateString("en-US",{weekday:"short"}):date.toLocaleDateString("en-US",{day:"numeric",month:"short"}),value:0}});
-   humans.forEach(item=>{const index=Math.floor((item.start-start)/unit);if(buckets[index])buckets[index].value++});
-   const maximum=Math.max(...buckets.map(item=>item.value),1),step=count>10?Math.ceil(count/6):1;
-   const top=(items,key)=>{const counts={};items.forEach(item=>{const value=key(item);counts[value]=(counts[value]||0)+1});return Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,5)};
-   const list=items=>items.length?items.map(([label,value])=>`<p style="margin:6px 0;display:flex;justify-content:space-between;gap:10px"><span style="overflow-wrap:anywhere">${esc(label)}</span><b>${value}</b></p>`).join(""):'<p class="who">No data yet.</p>';
-   const stats=[["Visitors",unique,"var(--v)"],["Visits",humans.length,"var(--t)"],["Bots",bots,"var(--y)"],["Bounce rate",bounce+"%","var(--p)"]];
-   return `<div class="glass pn"><p class="who">Demo analytics only. No live visitor tracking is active.</p><div class="fg" style="align-items:end"><div><label for="visitorPeriod">Period</label><select id="visitorPeriod">${["Today","7 days","30 days"].map(value=>`<option${value===visitorPeriod?" selected":""}>${value}</option>`).join("")}</select></div><div><button class="btn s" id="refreshVisitorDemo">Refresh demo</button></div></div></div><div class="stats">${stats.map(item=>`<div class="glass stat" style="--c:${item[2]}"><small>${item[0]}</small><strong>${esc(item[1])}</strong></div>`).join("")}</div><div class="glass pn"><h2>Visits ${today?"by hour":"by day"} <span class="who">(demo visitors)</span></h2><div class="chart" style="gap:${count>10?3:10}px">${buckets.map((item,index)=>`<div><span>${count>10?"":item.value||""}</span><i style="height:${Math.max(item.value/maximum*100,3)}%"></i><span>${index%step===0?esc(item.label):" "}</span></div>`).join("")}</div></div><div class="two"><div class="glass pn"><h2>Where visitors come from</h2>${list(top(humans,item=>item.ref||"Direct"))}</div><div class="glass pn"><h2>Devices</h2>${list(top(humans,item=>item.device||"desktop"))}</div></div><div class="two"><div class="glass pn"><h2>Top landing pages</h2>${list(top(humans,item=>item.landing||"/"))}</div><div class="glass pn"><h2>Visit quality</h2><p>New visitors: <b>${newVisitors}</b> &nbsp; Returning: <b>${humans.length-newVisitors}</b></p><p>Pages per visit: <b>${avgPages}</b></p><p>Bounced (left quickly): <b>${bounced}</b></p></div></div>`;
- };
- function bindVisitorsView(){
-   const period=$("visitorPeriod");if(period)period.onchange=()=>{visitorPeriod=period.value;render()};
-   const refresh=$("refreshVisitorDemo");if(refresh)refresh.onclick=()=>{D.visitorsDemo=demoVis();render()};
- }
+   V.visitors=function(){
+    const start=visitorWindows[visitorPeriod](),all=(Array.isArray(D.visits)?D.visits:[]).filter(item=>{const time=timestamp(item.time);return time>=start&&time<=Date.now()});
+    const visitors=new Set(all.map(item=>String(item.visitorId||"")).filter(Boolean)),visitorPages=new Map();
+    all.forEach(item=>{const id=String(item.visitorId||"");if(id)visitorPages.set(id,(visitorPages.get(id)||0)+1)});
+    const bounceCount=[...visitorPages.values()].filter(count=>count===1).length,bounce=visitors.size?Math.round(bounceCount/visitors.size*100):0;
+    const bots=all.filter(item=>item.isBot===true).length,days=visitorPeriod==="Today"?1:visitorPeriod==="7 days"?7:30;
+    const buckets=Array.from({length:days},(_,index)=>{const date=new Date(start+index*day);return{label:days===1?"Today":days===7?date.toLocaleDateString("en-US",{weekday:"short"}):date.toLocaleDateString("en-US",{day:"numeric",month:"short"}),value:0}});
+    all.forEach(item=>{const index=Math.floor((timestamp(item.time)-start)/day);if(index>=0&&index<buckets.length)buckets[index].value++});
+    const maximum=Math.max(...buckets.map(item=>item.value),1),step=days>10?Math.ceil(days/6):1;
+    const top=(items,key)=>{const counts={};items.forEach(item=>{const value=key(item);counts[value]=(counts[value]||0)+1});return Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,5)};
+    const list=items=>items.length?items.map(([label,value])=>`<p style="margin:6px 0;display:flex;justify-content:space-between;gap:10px"><span style="overflow-wrap:anywhere">${esc(label)}</span><b>${value}</b></p>`).join(""):'<p class="who">No data yet.</p>';
+    const referrerDomain=value=>{if(!value||value==="Direct")return"Direct";try{return new URL(value).hostname.replace(/^www\\./i,"")||"Direct"}catch{return String(value)}};
+    const stats=[["Visitors",visitors.size,"var(--v)"],["Visits",all.length,"var(--t)"],["Bots",bots,"var(--y)"],["Bounce rate",bounce+"%","var(--p)"]];
+    const pagesPerVisitor=visitors.size?(all.length/visitors.size).toFixed(1):"0";
+    return `<div class="glass pn"><div class="fg" style="align-items:end"><div><label for="visitorPeriod">Period</label><select id="visitorPeriod">${["Today","7 days","30 days"].map(value=>`<option${value===visitorPeriod?" selected":""}>${value}</option>`).join("")}</select></div></div></div><div class="stats">${stats.map(item=>`<div class="glass stat" style="--c:${item[2]}"><small>${item[0]}</small><strong>${esc(item[1])}</strong></div>`).join("")}</div><div class="glass pn"><h2>Visits by day</h2><div class="chart" style="gap:${days>10?3:10}px">${buckets.map((item,index)=>`<div><span>${days>10?"":item.value||""}</span><i style="height:${Math.max(item.value/maximum*100,3)}%"></i><span>${index%step===0?esc(item.label):" "}</span></div>`).join("")}</div></div><div class="two"><div class="glass pn"><h2>Where visitors come from</h2>${list(top(all,item=>referrerDomain(item.referrer)))}</div><div class="glass pn"><h2>Devices</h2>${list(top(all,item=>item.device||"Unknown"))}</div></div><div class="two"><div class="glass pn"><h2>Top landing pages</h2>${list(top(all,item=>item.page||"Unknown"))}</div><div class="glass pn"><h2>Visit quality</h2><p>Pages per visitor: <b>${pagesPerVisitor}</b></p><p>Single-page visitors: <b>${bounceCount}</b></p><p>Bounce rate: <b>${bounce}%</b></p></div></div>`;
+  };
+  function bindVisitorsView(){
+    const period=$("visitorPeriod");if(period)period.onchange=()=>{visitorPeriod=period.value;render()};
+  }
  function readRates(value){if(typeof value==="string"){try{value=JSON.parse(value)}catch{return{}}}return value&&typeof value==="object"&&!Array.isArray(value)?{...value}:{}}
 function renderGallery(){return productImages.map((url,index)=>`<div class="gi${index===0?" main":""}"><img src="${esc(url)}" alt="Product image ${index+1}">${index===0?'<span class="gi-main-label">Main</span>':""}<div class="gx"><button type="button" data-main-image="${index}" aria-label="Set image as main">★</button><button type="button" data-remove-image="${index}" aria-label="Remove image">×</button></div></div>`).join("")}
 function setMenu(open){$("menu").classList.toggle("open",open);$("scrim").classList.toggle("on",open);$("burger").setAttribute("aria-expanded",String(open))}

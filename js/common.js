@@ -48,7 +48,35 @@
   $('#searchForm')?.addEventListener('submit',event=>{event.preventDefault();const input=$('#searchInput'),products=$('#products');if(!input||!document.querySelector('#productGrid'))return;input.dispatchEvent(new Event('input',{bubbles:true}));products?.scrollIntoView({behavior:'smooth',block:'start'})});
   $$('[data-dismiss]').forEach(button=>button.addEventListener('click',()=>$('#announcement')?.remove()));
   async function badges(){if(!window.ShopData?.CartService||!window.ShopData?.WishlistService)return;try{const [cart,wishlist]=await Promise.all([ShopData.CartService.get(),ShopData.WishlistService.get()]);const cartCount=cart.reduce((count,item)=>count+(Number(item.qty)||1),0);const wishCount=wishlist.length;document.querySelectorAll('[data-cart-count]').forEach(el=>el.textContent=cartCount||'');document.querySelectorAll('[data-wishlist-count]').forEach(el=>el.textContent=wishCount||'')}catch{}}
-  window.refreshShopBadges=badges;badges();window.addEventListener('storage',badges);
+    window.refreshShopBadges=badges;badges();window.addEventListener('storage',badges);
+
+  (function trackPublicVisit(){
+    if(!window.firebase||!firebase.apps?.length)return;
+    try{
+      const storageKey='msshop-visitor-id';
+      let visitorId=localStorage.getItem(storageKey);
+      if(!visitorId){
+        const bytes=new Uint8Array(16);
+        if(window.crypto?.getRandomValues)window.crypto.getRandomValues(bytes);
+        else for(let index=0;index<bytes.length;index++)bytes[index]=Math.floor(Math.random()*256);
+        visitorId=Array.from(bytes,value=>value.toString(16).padStart(2,'0')).join('');
+        localStorage.setItem(storageKey,visitorId);
+      }
+      const userAgent=navigator.userAgent||'',width=window.screen?.width||window.innerWidth||0;
+      const isTablet=/tablet|ipad|playbook|silk/i.test(userAgent)||(width>767&&width<=1024);
+      const device=isTablet?'tablet':(/mobi|iphone|ipod|android/i.test(userAgent)||width<=767)?'mobile':'desktop';
+      const isBot=/bot|crawl|spider|slurp|bingpreview|facebookexternalhit/i.test(userAgent);
+      const path=window.location.pathname.split('/').filter(Boolean).pop()||'index.html';
+      firebase.firestore().collection('visits').add({
+        time:firebase.firestore.FieldValue.serverTimestamp(),
+        page:path,
+        referrer:document.referrer||'Direct',
+        device,
+        isBot,
+        visitorId
+      }).catch(()=>{});
+    }catch{}
+  })();
 })();
 function $$(selector,root=document){return [...root.querySelectorAll(selector)]}
 
