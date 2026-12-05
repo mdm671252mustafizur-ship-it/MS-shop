@@ -19,8 +19,20 @@ const firebaseConfig=window.MS_FIREBASE_CONFIG;
 let auth=null,db=null,authReady=Promise.resolve(null),observedUid=null,authObserved=false;
 function clearUserDataCache(){for(const key of ['msshop-profile','msshop-addresses','addrBook','addrSel','ck','msshop-settings','msshop-wishlist','msshop-orders'])try{localStorage.removeItem(key)}catch{}}
 if(window.firebase&&firebaseConfig?.apiKey&&!firebaseConfig.apiKey.startsWith('YOUR_')){
-  try{if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);auth=firebase.auth();db=firebase.firestore();authReady=new Promise(resolve=>auth.onAuthStateChanged(user=>{const uid=user&&!user.isAnonymous?user.uid:null;if(!authObserved||uid!==observedUid)clearUserDataCache();authObserved=true;observedUid=uid;resolve(user)}))}catch(error){console.error('Firebase initialization failed:',error)}
-}
+   try{
+     if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
+     auth=firebase.auth();
+     db=firebase.firestore();
+     const syncFirestoreNetwork=()=>{
+       const networkChange=navigator.onLine?db.enableNetwork():db.disableNetwork();
+       networkChange.catch(()=>{});
+     };
+     syncFirestoreNetwork();
+     window.addEventListener('online',syncFirestoreNetwork);
+     window.addEventListener('offline',syncFirestoreNetwork);
+     authReady=new Promise(resolve=>auth.onAuthStateChanged(user=>{const uid=user&&!user.isAnonymous?user.uid:null;if(!authObserved||uid!==observedUid)clearUserDataCache();authObserved=true;observedUid=uid;resolve(user)}));
+   }catch(error){console.error('Firebase initialization failed:',error)}
+ }
 const firebaseEnabled=()=>Boolean(auth&&db);
 const currentUser=async()=>{if(!firebaseEnabled())return null;await authReady;return auth.currentUser};
 const isAdmin=async()=>{const user=await currentUser();return firebaseEnabled()?Boolean(user&&user.email===ADMIN_EMAIL):true};
@@ -42,11 +54,36 @@ const WishlistService={
  async toggle(id){const user=await currentUser();if(firebaseEnabled()&&user){const ref=db.collection('users').doc(user.uid).collection('wishlist').doc(String(id));if((await ref.get()).exists)await ref.delete();else await ref.set({productId:String(id),createdAt:Date.now()})}else{const rows=read('msshop-wishlist',[]),next=rows.includes(id)?rows.filter(item=>item!==id):[...rows,id];write('msshop-wishlist',next)}return this.get()},
  async remove(id){const user=await currentUser();if(firebaseEnabled()&&user)await db.collection('users').doc(user.uid).collection('wishlist').doc(String(id)).delete();else write('msshop-wishlist',read('msshop-wishlist',[]).filter(item=>item!==id));return this.get()}
 };
-const OrderService={
- async getAll(){if(firebaseEnabled()){const user=await currentUser();if(!user)return[];const query=await(user.email===ADMIN_EMAIL?db.collection('orders').get():db.collection('orders').where('userId','==',user.uid).get());return query.docs.map(doc=>({...doc.data(),id:doc.id}))}return read('msshop-orders',[])},
- async create(order){const user=await currentUser();if(firebaseEnabled()&&!user)throw new Error('AUTH_REQUIRED');const userId=user?.uid||'local-user',now=Date.now(),customer=order.customer&&typeof order.customer==='object'?order.customer:{},subtotal=Number(order.subtotal)||0,deliveryCharge=Number(order.deliveryCharge??order.shipping)||0,district=String(order.district??customer.district??'');const item={userId,customer,items:Array.isArray(order.items)?order.items:[],subtotal,deliveryCharge,district,total:Number(order.total)||0,status:'Pending',createdAt:now,...(order.discount?{discount:Number(order.discount)}:{}),...(order.coupon?{coupon:String(order.coupon)}:{}),...(order.payment?{payment:String(order.payment)}:{})};if(firebaseEnabled()){const ref=db.collection('orders').doc();await ref.set(item);return{...item,id:ref.id}}const local={...item,id:`MS-${now.toString().slice(-8)}`,date:new Date(now).toISOString(),shipping:deliveryCharge},rows=read('msshop-orders',[]);rows.unshift(local);write('msshop-orders',rows);return local},
- async updateStatus(id,status){await requireAdmin();if(!['Pending','Processing','Shipped','Delivered','Cancelled'].includes(status))throw new Error('INVALID_ORDER_STATUS');if(firebaseEnabled())await db.collection('orders').doc(String(id)).update({status});else write('msshop-orders',read('msshop-orders',[]).map(order=>order.id===id?{...order,status}:order))}
-};
+function generateOrderId(existingIds=new Set()){
+  const used=new Set(Array.from(existingIds||[],id=>String(id).toUpperCase())),chars='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  const randomId=()=>{let suffix='';for(let i=0;i<6;i++)suffix+=chars[Math.floor(Math.random()*chars.length)];return'MS-'+suffix};
+  for(let attempt=0;attempt<25;attempt++){const candidate=randomId();if(!used.has(candidate))return candidate;}
+  const seed=Math.floor(Date.now()%2176782336).toString(36).toUpperCase().padStart(6,'0').slice(-6);
+  let fallback='MS-'+seed;
+  if(!used.has(fallback))return fallback;
+  for(let attempt=1;attempt<=25;attempt++){
+    const value=(parseInt(seed,36)+attempt+Math.floor(Math.random()*36))%2176782336;
+    fallback='MS-'+value.toString(36).toUpperCase().padStart(6,'0');
+    if(!used.has(fallback))return fallback;
+  }
+  throw new Error('ORDER_ID_UNAVAILABLE');
+ }
+ function dedupeOrders(rows){
+  const result=[],groups=[];
+  const keysFor=row=>[row?.orderId,row?.publicId,row?.id,row?.documentId,row?.firestoreId].filter(value=>value!=null&&String(value).trim()).map(value=>String(value).trim().toUpperCase());
+  for(const row of Array.isArray(rows)?rows:[]){
+   const keys=keysFor(row),group=groups.find(item=>item.keys.some(key=>keys.includes(key)));
+   if(!group){groups.push({keys,order:row});result.push(row);continue;}
+   keys.forEach(key=>{if(!group.keys.includes(key))group.keys.push(key)});
+   if(row.remote||!group.order.remote){Object.assign(group.order,row);}
+  }
+  return result;
+ }
+ const OrderService={
+  async getAll(){if(firebaseEnabled()){const user=await currentUser();if(!user)return[];const query=await(user.email===ADMIN_EMAIL?db.collection('orders').get():db.collection('orders').where('userId','==',user.uid).get());return dedupeOrders(query.docs.map(doc=>({...doc.data(),id:doc.data().orderId||doc.id,documentId:doc.id})))}return dedupeOrders(read('msshop-orders',[]))},
+  async create(order){const user=await currentUser();if(firebaseEnabled()&&!user)throw new Error('AUTH_REQUIRED');const userId=user?.uid||'local-user',now=Date.now(),customer=order.customer&&typeof order.customer==='object'?order.customer:{},subtotal=Number(order.subtotal)||0,deliveryCharge=Number(order.deliveryCharge??order.shipping)||0,district=String(order.district??customer.district??'');const existing=new Set();if(firebaseEnabled()){const snapshot=await db.collection('orders').get();snapshot.docs.forEach(doc=>{existing.add(doc.id);const data=doc.data();if(data.orderId)existing.add(data.orderId);});}else read('msshop-orders',[]).forEach(row=>{if(row.id)existing.add(row.id);if(row.orderId)existing.add(row.orderId);});const orderId=generateOrderId(existing),item={...order,id:orderId,orderId,userId,customer,items:Array.isArray(order.items)?order.items:[],subtotal,deliveryCharge,district,total:Number(order.total)||0,status:order.status||'Pending',createdAt:order.createdAt||now,...(order.discount?{discount:Number(order.discount)}:{}),...(order.coupon?{coupon:String(order.coupon)}:{}),...(order.payment?{payment:String(order.payment)}:{})};if(firebaseEnabled()){const ref=db.collection('orders').doc(orderId);await ref.set(item);return{...item,id:orderId,documentId:ref.id}}const local={...item,date:new Date(now).toISOString(),shipping:deliveryCharge},rows=read('msshop-orders',[]);rows.unshift(local);write('msshop-orders',rows);return local},
+  async updateStatus(id,status){await requireAdmin();if(!['Pending','Processing','Shipped','Delivered','Cancelled'].includes(status))throw new Error('INVALID_ORDER_STATUS');if(firebaseEnabled())await db.collection('orders').doc(String(id)).update({status});else write('msshop-orders',read('msshop-orders',[]).map(order=>order.id===id?{...order,status}:order))}
+ };
   const giftMatchesUser=(coupon,user)=>{
    if(!coupon?.isGift&&!coupon?.targetCustomerId)return true;
    if(!user)return false;
@@ -273,10 +310,14 @@ const UserService={
    async saveAddress(address){let rows=await this.getAddresses();const item={...address,id:address.id||`address-${Date.now()}`};if(item.default)rows=rows.map(row=>({...row,default:false}));rows.push(item);const user=await currentUser();if(firebaseEnabled()&&user)await db.collection('users').doc(user.uid).set({addresses:rows,updatedAt:Date.now()},{merge:true});if(!firebaseEnabled()||user)write('msshop-addresses',rows);return rows},
   async updateAddress(id,updates){let rows=(await this.getAddresses()).map(address=>address.id===id?{...address,...updates}:address);if(updates.default)rows=rows.map(address=>({...address,default:address.id===id}));const user=await currentUser();if(firebaseEnabled()&&user)await db.collection('users').doc(user.uid).set({addresses:rows,updatedAt:Date.now()},{merge:true});if(!firebaseEnabled()||user)write('msshop-addresses',rows);return rows},
   async removeAddress(id){const rows=(await this.getAddresses()).filter(address=>address.id!==id),user=await currentUser();if(firebaseEnabled()&&user)await db.collection('users').doc(user.uid).set({addresses:rows,updatedAt:Date.now()},{merge:true});if(!firebaseEnabled()||user)write('msshop-addresses',rows);return rows},
- async getSettings(){return read('msshop-settings',{productUpdates:true,orderUpdates:true,offers:false})},
- async saveSettings(settings){return write('msshop-settings',settings)},
+   async getSecurityInfo(){const user=await currentUser();if(!user)throw new Error('AUTH_REQUIRED');return{email:user.email||'',emailVerified:Boolean(user.emailVerified),hasPasswordProvider:(user.providerData||[]).some(provider=>provider.providerId==='password')}},
+  async changePassword(currentPassword,newPassword){const user=await currentUser();if(!user)throw new Error('AUTH_REQUIRED');if(!(user.providerData||[]).some(provider=>provider.providerId==='password'))throw new Error('PASSWORD_PROVIDER_REQUIRED');const credential=firebase.auth.EmailAuthProvider.credential(user.email,currentPassword);await user.reauthenticateWithCredential(credential);await user.updatePassword(newPassword);return true},
+  async sendPasswordReset(){const user=await currentUser();if(!user||!user.email)throw new Error('AUTH_REQUIRED');await auth.sendPasswordResetEmail(user.email);return true},
+  async sendVerificationEmail(){const user=await currentUser();if(!user)throw new Error('AUTH_REQUIRED');if(user.emailVerified)return true;await user.sendEmailVerification();return true},
+  async getSettings(){return read('msshop-settings',{productUpdates:true,orderUpdates:true,offers:false})},
+  async saveSettings(settings){return write('msshop-settings',settings)},
  async getStoreSettings(){if(firebaseEnabled()){const doc=await db.collection('settings').doc('site').get();return doc.exists?doc.data():{}}return read('msshop-store-settings',{})},
    async signOut(){if(firebaseEnabled()&&await currentUser())await auth.signOut();clearUserDataCache();return true}
  };
- window.ShopData={ProductService,CartService,WishlistService,OrderService,CouponService,UserService,LocationService,read,write,money:value=>`$${Number(value).toFixed(2)}`,firebaseEnabled,isAdmin,currentUser,clearUserDataCache};
+ window.ShopData={ProductService,CartService,WishlistService,OrderService,CouponService,UserService,LocationService,generateOrderId,read,write,money:value=>`$${Number(value).toFixed(2)}`,firebaseEnabled,isAdmin,currentUser,clearUserDataCache};
 })();

@@ -24,9 +24,10 @@ This document describes the current workspace as inspected. It distinguishes act
 | `account.html` | Inline Firebase email/password and Google Auth, reset, registration, validation, and redirect allowlist. `js/account-auth.js` is not loaded. |
 | `profile.html` | Profile UI markup with `js/account.js`; supports personal fields, images, verification, and admin indicator/link. |
 | `address.html` | Address-book markup with `js/account.js` and `ShopData.LocationService`. |
-| `orders.html` | Order-history markup with `js/account.js`; details and reorder are delegated there. |
+| `orders.html` | Order-history markup with `js/orders.js`; includes the shared drawer/header/footer shell, searchable/filterable order cards, progress tracking, placed-time cancellation countdown, and a details sheet. |
 | `wishlist.html` | Dedicated wishlist markup plus inline JavaScript. It uses `ShopData` for products/favorites/cart, not the old combined script. |
-| `settings.html` | Notification preference markup, sign-out, and `js/account.js`. |
+| `settings.html` | Full-viewport Settings card with a Back/Settings heading row and divider. At widths up to 550px, the body and card backgrounds/borders/shadow are removed. Language selection supports English and Bengali, saves `msshop-language`, and works with the shared translator loaded on all HTML pages; English is the fallback when no preference is saved. Password & Security, Rules, and Help remain placeholder links. Logout calls `ShopData.UserService.signOut()` and redirects to `account.html`; Admin Panel links to `admin.html`, whose destination has a separate verified-owner gate when Firebase is configured. This page uses inline language/logout handling plus `js/language.js`, not `js/account.js`. |
+| `notifications.html` | Notifications inbox with the shared header/drawer/footer and no header bell; English/Bengali and light/dark/system controls; live category counts; read/delete/restore actions; and persistent delivery preferences. Crisp inline SVGs replace emoji icons. Page CSS and behavior are isolated in `css/notifications.css` and `js/notifications.js`; `js/shop-ui.js` skips the full-screen skeleton on this page to prevent loader lockup. |
 | `admin.html` | Admin shell and Firebase SDK (including Storage); `js/admin.js` handles gate, data, and dashboard views. |
 | `skeleton-loader.html` | Isolated skeleton example, not a runtime route. |
 | `dots-loader.html` | Isolated dots-loader example; runtime loader is in `js/shop-ui.js`. |
@@ -42,7 +43,7 @@ It exports the following `window.ShopData` services:
 - **`ProductService`** — `getAll`, `getById`, `save`, `remove`. Firebase reads/writes `products`; local mode uses `msshop-products`. Saves normalize price/previous-price/stock fields and require admin authorization through the adapter.
 - **`CartService`** — `get`, `set`, `add`, `update`; compact `{id, qty}` rows are stored in `msshop-cart`.
 - **`WishlistService`** — `get`, `toggle`, `remove`; signed-in Firebase users use `users/{uid}/wishlist`, otherwise `msshop-wishlist`.
-- **`OrderService`** — `getAll`, `create`, `updateStatus`; local orders are in `msshop-orders`, while live orders are stored in `orders`. Creation normalizes user/customer/items/subtotal/delivery/district/total/status and optional discount/coupon/payment fields.
+- **`OrderService`** — `getAll`, `create`, `updateStatus`; local orders are in `msshop-orders`, while live orders are stored in `orders`. Creation normalizes user/customer/items/subtotal/delivery/district/total/status and optional discount/coupon/payment fields. It generates a random six-character `MS-XXXXXX` order ID with bounded collision checks against known IDs; in Firebase mode that public ID is also the Firestore document ID. Older order IDs are normalized for display by the Orders page.
 - **`CouponService`** — `getAll`, `getValid`, `getCollected`, `collect`, `getUsed`, `markUsed`, `save`, `remove`. It resolves the Admin-configured coupon by normalized code, validates active/enabled state, expiry, collected state, used state, and minimum spend; recognizes percentage and fixed-amount coupon variants; caps fixed discounts at subtotal and calculates percentage amount with integer flooring. Collection/used records use user subcollections in Firebase with local fallback keys. Admin save/remove update Firestore and the fallback coupon list.
 - **`UserService`** — profile read/save, profile detail save, address list/create/update/remove, notification settings, store settings, and sign-out. User document data is stored under `users/{uid}` when authenticated; local fallback keys are listed below.
 - **`LocationService`** — Bangladesh division/district/upazila data; `getDistricts`, `getUpazilas`, `bind`, and `resolveDeliveryCharge`. `selectorOptions` rebuilds dependent select options; `normalized` supports case-insensitive rate lookup. Rate resolution checks the most-specific `Division|District|Upazila`, then broader combinations, matching configured area records, and legacy/default settings.
@@ -55,6 +56,7 @@ The adapter seeds `msshop-products`, `msshop-coupons`, and `msshop-profile` when
 
 - `closeDrawer` / `openDrawer`: update shared navigation drawer visibility, scrim, scroll state, and accessibility attributes.
 - `updateAccount` / `syncAccount`: render signed-in account identity or signed-out label.
+- `js/common.js` does not apply language preferences. The shared `js/language.js` module translates matching page text using an English/Bengali dictionary, handles common text attributes and dynamically inserted content, and observes saved language changes. `settings.html` stores the selection in `msshop-language`; English is the default. The translation is dictionary-based, so strings not present in the dictionary remain unchanged. Theme preferences are still handled separately by pages that implement theme controls.
 - Search submit handler: uses the current page’s product section when present; otherwise routes a submitted search to the storefront query route.
 - Announcement dismiss handler removes the announcement element for the current page view.
 - `badges`: reads shared cart/wishlist services and updates `[data-cart-count]` / `[data-wishlist-count]`; exported as `window.refreshShopBadges` and refreshed on storage changes.
@@ -78,10 +80,10 @@ Important display distinction: when the query parameter is `from=cart` or `from=
 
 #### `js/account.js`
 
-The page dispatcher runs profile, orders, address, coupons, and settings page initializers against the current DOM.
+The page dispatcher runs profile, address, coupons, and settings page initializers against the current DOM. Order history is handled separately by `js/orders.js`.
 
 - Profile path: reads user/profile data, populates fields, toggles view/edit controls, saves profile, binds image file inputs through `bindFile` (browser image processing), and refreshes/sends email verification. `paint`, `setEditing`, and `fill` update UI state.
-- `ordersPage`: gets orders using `OrderService`, renders empty or populated order cards, expands details, and supports reorder into the cart. Current code does not provide an order-cancellation countdown/action.
+
 - `addressesPage`: binds location selectors, renders addresses, and processes create/default/edit/delete actions through `UserService`. A render token and active UID check prevent stale account data from repainting after identity changes.
 - `couponsPage`: renders the account coupon listing from `CouponService.getAll`; this page is separate from the collect/apply behavior on `coupons.html`.
 - `settingsPage`: loads/saves notification preference toggles and sign-out.
@@ -101,6 +103,20 @@ Contains admin email/status configuration, seeded local/demo rows, escaping/loca
 - Store contact/social links.
 
 `load` reads Firestore when connected and local fallback/demo datasets otherwise. `save`/`remove` write Firestore where active and update local fallback keys where applicable. The live UI gate checks the configured verified owner email; Firestore rules must still enforce security.
+
+#### `js/language.js`
+
+Loaded by the HTML pages as a shared dictionary-based English/Bengali translator. It defaults to English when `msshop-language` is absent, updates the document language, translates matching text nodes and selected attributes, observes dynamically added/changed DOM content, and listens for cross-tab storage changes. `window.ShopLanguage` exposes `getLanguage()`, `setLanguage()`, and `translate()`. Translations are limited to entries in its Bengali dictionary; product names, user-entered values, and other unmatched text are not automatically translated.
+
+#### `js/notifications.js`
+
+Owns the Notifications page behavior. It initializes immediately when the DOM is ready (or on `DOMContentLoaded`), removes any remaining shared skeleton, and safely tolerates missing optional controls. It renders the sample notification inbox (including MS-formatted order references) and persists inbox contents/read state and delivery preferences in browser localStorage. Shared site language is handled by `js/language.js` using `msshop-language`. Category tabs show live counts; users can mark one/all read, delete one/clear all, and restore the sample set. Card, timestamp, and action icons are inline SVGs with consistent currentColor strokes rather than emoji glyphs. Theme selection uses the shared `theme` localStorage setting (`light`, `dark`, or system mode). Push master state disables dependent push controls, while SMS, email, sound, and quiet-hours settings retain their own values. Notification page styling is scoped under `#notifications-page` and uses the storefront’s lavender/purple gradient palette with matching SVG icon rules.
+
+Page-only styles are in `css/notifications.css`, scoped under `#notifications-page`; the new page loads the common shell modules and has no inline style or script blocks. Existing customer drawer menus link to `notifications.html`, with Settings remaining separately linked to `settings.html`.
+
+#### `js/orders.js`
+
+Owns the active My Orders page behavior. It renders a safe initial cache/empty state and releases the page loader without waiting indefinitely for asynchronous services; remote order loading is token-guarded, and local/remote records are deduplicated. It normalizes displayed order IDs to `MS-XXXXXX`, supports search and status filters, renders the five-step Placed → Pending → Confirmed → Shipped → Delivered tracker, and presents order details in a sheet with a WhatsApp help link. Eligible placed/pending/confirmed orders have a 30-minute cancellation window calculated from `placedAt`; the timer updates live, the UI locks at expiry, and JavaScript rechecks status/deadline before persisting cancellation to local storage or Firestore.
 
 #### `js/shop-ui.js`
 
@@ -123,6 +139,8 @@ Exports `window.ShopUI` helpers for page loading skeleton injection, showing the
 | `css/admin.css` | Admin dashboard. |
 | `css/store-footer.css` | Isolated footer styles on pages that link it. |
 | `css/coupons.css` | Coupons page. |
+| `css/orders.css` | My Orders card layout, progress tracker, cancellation countdown/actions, and order-details sheet, including responsive states. |
+| `css/notifications.css` | Scoped responsive Notifications inbox, filter tabs, settings controls, and theme variables. |
 | `css/voucher-zone.css` | Voucher Zone track/cards. |
 | `css/brand.css` | Logo-prefix brand detail. |
 | `css/styles.css` | Present but not linked by current active page set; legacy/general style file. |
@@ -181,9 +199,11 @@ Exports `window.ShopUI` helpers for page loading skeleton injection, showing the
 2. `profile.html` reads/writes profile values through `UserService`; fields include name, phone, email, location, and address. Profile image/cover file selection is processed in the browser. Verification state is displayed when Firebase Auth is active.
 3. `address.html` lists saved addresses and supports create/edit/default/delete operations with Bangladesh location selectors from `LocationService`. Checkout has its own inline address flow and checkout storage compatibility keys; these flows should be kept aligned when fields change.
 4. `wishlist.html` displays saved products, supports remove, move one/move all to cart, clear, and theme selection. It merges canonical and legacy local IDs for display. Cart additions synchronize compact and detailed local representations.
-5. `orders.html` reads customer-visible orders from `OrderService`, shows order summary/details, and supports reorder. Reorder uses order items to repopulate the cart where products remain available.
-6. `settings.html` persists notification choices such as product updates, order updates, and offers. Sign-out uses shared auth/user service behavior.
-7. **Cancellation constraint:** the currently active `orders.html` + `js/account.js` implementation inspected here does not contain a customer 30-minute cancellation countdown or cancel button. The rule file permits a narrow status-to-Cancelled update with a `cancelledAt` integer under specified conditions, but a rule is not a customer UI or timer. Do not document or assume an active countdown until code for it exists.
+5. `orders.html` loads `js/orders.js` and reads customer-visible orders through the shared data adapter in local or Firebase mode. It provides search/filter, `MS-XXXXXX` display IDs, the Placed → Pending → Confirmed → Shipped → Delivered progress tracker, and an order-details sheet with items, payment/delivery details, a centered close button, and a **Need help on WhatsApp** link. The page uses the shared header/drawer/footer styles and scripts plus `css/orders.css` and `js/orders.js`.
+6. Order rendering shows a cache/empty state immediately and releases the loader even if service initialization is delayed. Local and remote rows are deduplicated to avoid duplicate cards. Eligible placed, pending, or confirmed orders show a live 30-minute cancellation countdown derived from `placedAt`; when it expires, the action is locked. Cancellation is confirmed and rechecked in JavaScript before status changes are written to local storage or Firestore.
+7. `settings.html` uses a viewport-height layout with page scrolling disabled; its white Settings card is on a pale gradient background at wider sizes, while at widths up to 550px the body background and card decoration are removed. A Back/Settings row and divider sit above the options. Password & Security, Theme, Language, Rules, and Help remain placeholder links; Light and Bangla are static displayed values. No password change, theme/language control, rules content, or help content is implemented. The inline Logout handler signs out through `ShopData.UserService.signOut()` and redirects to `account.html` without asking for confirmation. Admin Panel links straight to `admin.html`, is not gated or hidden by the Settings page, and currently uses an unchecked shield icon. The page loads `js/common.js`, not `js/account.js`; the separate verified-owner gate is on `admin.html`/`js/admin.js` when Firebase is configured.
+
+Cancellation is a customer UI feature, but Firestore rules remain authoritative for remote updates; the client-side countdown and status checks do not replace security rules.
 
 ### 2.5 Admin Panel
 
@@ -228,10 +248,13 @@ Values are browser `localStorage` unless otherwise noted. The project does not u
 | `addrSel` | Selected checkout address ID. |
 | `ck` | Legacy checkout address payload; can seed address book. |
 | `msshop-addresses` | Adapter-backed local address list for customer page. |
-| `msshop-settings` | Local customer notification preferences. |
+| `msshop-settings` | Local customer notification/delivery preferences managed by the account settings service where those controls are present. |
+| `msshop-notifications` | Browser-local Notifications inbox items/read state. |
+| `msshop-notification-prefs` | Browser-local Notifications delivery preferences. |
+| `msshop-language` | Browser-local English/Bengali site-language preference. English is used if no saved preference exists; translations are supplied by the dictionary in `js/language.js`. |
 | `msshop-store-settings` | Local store settings fallback: site contact, delivery rates, fees, and related configuration. |
 | `msshop-orders` | Local/demo order records. |
-| `theme` | Shared light/dark preference; absence means system mode. |
+| `theme` | Browser-local theme preference used by pages that implement their own theme control (not a site-wide Settings preference); Notifications supports `light`, `dark`, or system mode. |
 | `notrack` | Admin/demo local flag. |
 | `msshop-filters` | Legacy filters in `scrept.js`, not used by current storefront. |
 
@@ -266,5 +289,5 @@ Values are browser `localStorage` unless otherwise noted. The project does not u
 - **Keep checkout and saved-address schemas aligned.** Address fields used include `division`, `district`, `upazila`/`thana`, `phone`, `name`, and address text. `LocationService` selector options and checkout address inference depend on them.
 - **Do not assume routes that are not present.** Several footers contain root-style informational links (`/about`, `/shipping`, etc.) without corresponding HTML pages in this workspace. Current functional pages use relative `.html` links; retain the deployment path behavior when editing them.
 - **No backend in local/demo mode.** Local order creation and admin demo data are not production processing or security. Validate Firebase rules and live paths separately.
-- **Order cancellation is not currently a customer page feature.** The active order-history code has no 30-minute countdown/action, even though a Firestore rule discusses a cancellation transition. Keep documentation aligned with implemented behavior.
+- **Order cancellation is time-limited in the current My Orders UI.** The `js/orders.js` card timer derives from `placedAt` and the configured 30-minute window; cancellation is permitted only for placed/pending/confirmed orders while time remains. Firestore rules still determine whether remote cancellation is authorized, and UI checks do not replace those rules.
 - **Preview setup:** open the project preview and click **Run**; no package installation/build command is defined. Firebase-dependent operations require a valid client config, CDN SDK availability, enabled services, and deployed rules.

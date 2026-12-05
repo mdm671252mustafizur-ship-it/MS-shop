@@ -87,6 +87,7 @@ input{transition:border-color .2s,box-shadow .25s}
 .meter i{transition:width .3s,background .3s}
 }
 </style>
+<script src="js/theme.js"></script><link rel="stylesheet" href="css/dark-theme.css">
 </head>
 <body>
 <i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i><i class="orb o4"></i>
@@ -131,6 +132,7 @@ input{transition:border-color .2s,box-shadow .25s}
 </main>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="js/firebase-config.js"></script>
@@ -138,13 +140,14 @@ input{transition:border-color .2s,box-shadow .25s}
 <script>
 const firebaseConfig = window.MS_FIREBASE_CONFIG;
 const requestedRedirect = new URLSearchParams(location.search).get("redirect") || "";
-const REDIRECT_AFTER_LOGIN = /^(?:checkout|cart|profile|address|orders|wishlist|coupons|settings|admin|index|product)\.html(?:[?#].*)?$/.test(requestedRedirect) ? requestedRedirect : "account.html";
+const REDIRECT_AFTER_LOGIN = /^(?:checkout|cart|profile|address|orders|wishlist|coupons|settings|admin|index|product)\.html(?:[?#].*)?$/.test(requestedRedirect) ? requestedRedirect : "index.html";
 
 const $ = id => document.getElementById(id);
 const configured = !firebaseConfig.apiKey.startsWith("YOUR_");
 let auth = null, db = null;
 if (configured && window.firebase) {
-  firebase.initializeApp(firebaseConfig);
+  if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+
   auth = firebase.auth();
   db = firebase.firestore();
     window.ShopFirebase = { auth, db };
@@ -251,5 +254,8 @@ $("b-up").onclick = async () => {
     busy($("b-up"),false);
 };
 </script>
-</body>
+<script src="js/data.js"></script>
+<script src="js/common.js"></script>
+<script src="js/notification-badge.js"></script>
+<script src="js/language.js"></script></body>
 </html>

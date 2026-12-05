@@ -242,6 +242,8 @@ main{padding-bottom:40px}
 .site-head-button svg{width:21px;height:21px}
 .site-head-button .head-badge{position:absolute;right:-5px;top:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:12px;background:var(--pink);color:#fff;font-size:11px;font-weight:700;line-height:19px;text-align:center}
 .site-head-button .head-badge:empty{display:none}
+ .site-head-button .notification-badge{position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:#ef4444;display:none}
+ .site-head-button .notification-badge.is-visible{display:block}
 .site-scrim{position:fixed;inset:0;z-index:40;background:#10132399;opacity:0;pointer-events:none;transition:opacity .2s}
 .site-scrim.on{opacity:1;pointer-events:auto}
 .site-drawer{position:fixed;z-index:50;inset:0 auto 0 0;width:310px;max-width:88vw;padding:calc(18px + env(safe-area-inset-top,0px)) 14px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:2px;overflow-y:auto;color:#f0eefc;background:linear-gradient(180deg,#1f1850,#120f2b);box-shadow:0 0 70px #0007;transform:translateX(-105%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility .35s}
@@ -268,6 +270,7 @@ body.no-scroll{overflow:hidden}
 .ft .bar{display:flex;height:auto;min-height:0;width:auto;border:0;border-top:1px solid var(--f-line);border-radius:0;background:transparent;box-shadow:none;overflow:visible;margin-top:40px;padding:20px 0 0}
 @supports selector(body:has(.mbar)){body:has(.mbar) .ft{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}}
 </style>
+<script src="js/theme.js"></script><link rel="stylesheet" href="css/dark-theme.css">
 </head>
 <body>
 <header class="site-header">
@@ -277,6 +280,7 @@ body.no-scroll{overflow:hidden}
     <form class="site-search" id="searchForm" role="search"><input id="searchInput" type="search" placeholder="Search products, brands…" aria-label="Search products"><button type="submit">Search</button></form>
     <div class="site-actions">
       <a class="site-head-button" href="cart.html" aria-label="Cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg><span class="head-badge" data-cart-count></span></a>
+      <a class="site-head-button" href="notifications.html" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="notification-badge" data-unread-notifications aria-hidden="true"></span></a>
       <a class="site-head-button profile-link" id="acct" href="account.html" aria-label="Account"><span id="ini">A</span><span id="nm">Account</span></a>
     </div>
   </div>
@@ -292,6 +296,7 @@ body.no-scroll{overflow:hidden}
     <a class="site-drawer-link" href="cart.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg><span>Cart</span><b class="head-badge" data-cart-count></b></a>
     <a class="site-drawer-link" href="address.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Address Book</span></a>
     <a class="site-drawer-link" href="coupons.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7zM9 15l6-6"/><circle cx="9.5" cy="9.5" r="1"/><circle cx="14.5" cy="14.5" r="1"/></svg><span>Coupon Card</span></a>
+    <a class="site-drawer-link" href="notifications.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 10h18c0-2-3-3-3-10M10 21h4"/></svg><span>Notifications</span></a>
     <a class="site-drawer-link" href="settings.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M10.3 2.5h3.4l.6 2.3a7.5 7.5 0 0 1 1.9 1.1l2.3-.7 1.7 2.9-1.7 1.6c.1.7.1 1.5 0 2.2l1.7 1.6-1.7 2.9-2.3-.7a7.5 7.5 0 0 1-1.9 1.1l-.6 2.3h-3.4l-.6-2.3a7.5 7.5 0 0 1-1.9-1.1l-2.3.7-1.7-2.9 1.7-1.6a7.5 7.5 0 0 1 0-2.2L3.8 8.1l1.7-2.9 2.3.7a7.5 7.5 0 0 1 1.9-1.1l.6-2.3z"/></svg><span>Settings</span></a>
   </div>
   <div class="site-drawer-signout"><a class="site-drawer-link" id="so" href="account.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg><span id="sot">Sign In</span></a></div>
@@ -371,6 +376,7 @@ body.no-scroll{overflow:hidden}
 <div class="toast" id="toast"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="js/firebase-config.js"></script>
@@ -553,5 +559,5 @@ async function initializeCart(){
 window.addEventListener('storage',function(e){if(e.key==='msshop-cart'||e.key==='cart'){initializeCart()}});
 initializeCart();
 </script>
-</body>
+<script src="js/language.js"></script><script src="js/notification-badge.js"></script></body>
 </html>

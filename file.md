@@ -1,51 +1,52 @@
-```text
-.
-├── README.md
-├── account.html
-├── address.html
-├── admin.html
-├── cart.html
-├── checkout.html
-├── coupons.html
-├── dots-loader.html
-├── fayarbass.file
-├── file.md
-├── index.html
-├── orders.html
-├── product.html
-├── profile.html
-├── scrept.js
-├── settings.html
-├── skeleton-loader.html
-├── wishlist.html
-├── css/
-│   ├── account-pages.css
-│   ├── admin.css
-│   ├── brand.css
-│   ├── common.css
-│   ├── home.css
-│   ├── store-footer.css
-│   └── styles.css
-└── js/
-    ├── account-auth.js
-    ├── account.js
-    ├── admin.js
-    ├── cart-wishlist.js
-    ├── common.js
-    ├── data.js
-    ├── firebase-config.js
-    ├── home.js
-    └── shop-ui.js
-```
+# প্রোজেক্ট ফাইলের তালিকা
 
-## Address Book (`address.html`)
+এই তালিকাটি বর্তমান workspace-এ থাকা project ও documentation ফাইলগুলো অনুসারে রাখা হয়েছে।
 
-The address page is a self-contained HTML page. It includes its form, styling, Bangladesh division/district data, validation, rendering, and address CRUD logic inline; it does not load a separate address JavaScript file. Its current interactions include:
-
-- Add and edit addresses with recipient name, mobile number, division, district, area/thana, and detailed address.
-- Validate required fields and Bangladeshi mobile numbers (11 digits, starting with `01` and a valid operator prefix); spaces and hyphens are normalized before validation and saving.
-- Search saved addresses, set one default, and delete with a confirmation step. Deleting the default selects another remaining address as default.
-- Show address totals, default location, empty/no-results states, and toast feedback.
-- Use English interface text and a responsive violet/blue/teal/pink theme with light and dark system palettes.
-
-Address records currently live only in the page's JavaScript memory. They are cleared on reload; the standalone page does not currently connect its CRUD actions to `ShopData`, localStorage, or Firebase. No new files were created for these address-book features; all implementation remains in `address.html`.
+1. `README.md`
+2. `PROJECT_DETAILS.md`
+3. `PROJECT_FILE_REPORT.md`
+4. `account.html`
+5. `address.html`
+6. `admin.html`
+7. `cart.html`
+8. `checkout.html`
+9. `coupons.html`
+10. `dots-loader.html`
+11. `fayarbass.file`
+12. `file.md`
+13. `index.html`
+14. `notifications.html`
+15. `orders.html`
+16. `product.html`
+17. `profile.html`
+18. `scrept.js`
+19. `settings.html`
+20. `skeleton-loader.html`
+21. `wishlist.html`
+22. `css/account-pages.css`
+23. `css/admin.css`
+24. `css/brand.css`
+25. `css/common.css`
+26. `css/coupons.css`
+27. `css/dark-theme.css`
+28. `css/home.css`
+29. `css/notifications.css`
+30. `css/orders.css`
+31. `css/store-footer.css`
+32. `css/styles.css`
+33. `css/voucher-zone.css`
+34. `js/account-auth.js`
+35. `js/account.js`
+36. `js/admin.js`
+37. `js/cart-wishlist.js`
+38. `js/common.js`
+39. `js/coupons.js`
+40. `js/data.js`
+41. `js/firebase-config.js`
+42. `js/home.js`
+43. `js/language.js`
+44. `js/notifications.js`
+45. `js/orders.js`
+46. `js/shop-ui.js`
+47. `js/theme.js`
+48. `js/voucher-zone.js`

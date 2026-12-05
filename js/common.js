@@ -1,6 +1,35 @@
 (function(){
   const $=(selector,root=document)=>root.querySelector(selector);
-  window.shopToast=function(message){const region=$('#toastRegion');if(!region)return;const toast=document.createElement('div');toast.className='toast';toast.textContent=message;region.append(toast);setTimeout(()=>toast.remove(),3000)};
+    window.shopToast=function(message){const region=$('#toastRegion');if(!region)return;const toast=document.createElement('div');toast.className='toast';toast.textContent=message;region.append(toast);setTimeout(()=>toast.remove(),3000)};
+
+  let pendingSignout=null;
+  let logoutPop=$('#logoutPop');
+  if(!logoutPop){
+    const style=document.createElement('style');
+    style.textContent='.lpop{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:9999;padding:18px}.lpop[hidden]{display:none!important}.lpop-box{background:var(--card,#fff);color:var(--ink,#1f2937);border-radius:20px;padding:22px;max-width:340px;width:100%;text-align:center}.lpop-ic{width:56px;height:56px;margin:0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#f3efff;color:#db2777}.lpop-t{font-size:18px;font-weight:800;margin-top:14px}.lpop-s{font-size:13px;color:var(--mute,#6b7280);margin-top:6px}.lpop-btns{display:flex;gap:10px;margin-top:18px}.lpop-btns button{flex:1;border:0;border-radius:12px;padding:12px;font:inherit;font-weight:700;cursor:pointer}#logoutNo{background:#f3f4f6;color:#1f2937}#logoutYes{background:linear-gradient(90deg,#7c3aed,#db2777);color:#fff;font-weight:800}[data-theme="dark"] .lpop-box{background:#241040;color:#f5f3ff}[data-theme="dark"] .lpop-ic{background:#150826}[data-theme="dark"] #logoutNo{background:#150826;color:#f5f3ff}[data-theme="dark"] .lpop-s{color:#c4b5fd}';
+    document.head.append(style);
+    const template=document.createElement('template');
+    template.innerHTML='<div id="logoutPop" class="lpop" hidden><div class="lpop-box"><div class="lpop-ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></div><div class="lpop-t">Log out?</div><div class="lpop-s">Are you sure you want to log out of MS Shop?</div><div class="lpop-btns"><button id="logoutNo" type="button">Cancel</button><button id="logoutYes" type="button">Log out</button></div></div></div>';
+    document.body.append(template.content);
+    logoutPop=$('#logoutPop');
+  }
+  document.addEventListener('click',async event=>{
+    const target=event.target instanceof Element?event.target:null;
+    if(!target)return;
+    const cancel=target.closest('#logoutNo'),confirm=target.closest('#logoutYes');
+    if(cancel){event.preventDefault();event.stopImmediatePropagation();logoutPop.hidden=true;pendingSignout=null;return}
+    if(confirm){
+      event.preventDefault();event.stopImmediatePropagation();logoutPop.hidden=true;
+      const control=pendingSignout;pendingSignout=null;
+      try{
+        await window.ShopData?.UserService?.signOut();
+        if(control?.id==='signout'||control?.id==='securitySignout')window.location.href='account.html';
+      }catch{window.shopToast?.('Could not sign out')}
+      return;
+    }
+    const control=target.closest('#so,#signout,#securitySignout,[data-signout]');
+    if(control){event.preventDefault();event.stopImmediatePropagation();pendingSignout=control;logoutPop.hidden=false}
+  },true);
 
   const drawer=$('#drawer'),scrim=$('#scrim'),open=$('#open'),close=$('#close');
   function closeDrawer(){if(!drawer)return;drawer.classList.remove('on');drawer.setAttribute('aria-hidden','true');open?.setAttribute('aria-expanded','false');scrim?.classList.remove('on');document.body.classList.remove('no-scroll');open?.focus()}

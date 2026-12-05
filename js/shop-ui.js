@@ -48,7 +48,7 @@
   const skeleton=document.createElement('div');
   skeleton.id='shopSkeleton';skeleton.className='shop-skeleton';skeleton.setAttribute('aria-busy','true');skeleton.setAttribute('aria-label','Loading');
   skeleton.innerHTML=sharedHeader+body;
-  document.body.appendChild(skeleton);
+    if(path!=='notifications.html')document.body.appendChild(skeleton);
   let dots=null;
   function showContent(){if(skeleton.isConnected)skeleton.remove()}
   function showDotsLoader(message='Loading…'){

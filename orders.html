@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="css/common.css">
   <link rel="stylesheet" href="css/store-footer.css">
   <link rel="stylesheet" href="css/orders.css">
+<script src="js/theme.js"></script><link rel="stylesheet" href="css/dark-theme.css">
 </head>
 <body>
   <header class="hd">
@@ -20,6 +21,7 @@
       <form class="search" id="searchForm" action="index.html" method="get" role="search"><input id="searchInput" type="search" name="q" placeholder="Search products, brands…" aria-label="Search products"><button type="submit">Search</button></form>
       <div class="acts">
         <a class="cart" href="cart.html" aria-label="Cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg><i data-cart-count></i></a>
+        <a class="notification-link" href="notifications.html" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="notification-badge" data-unread-notifications aria-hidden="true"></span></a>
         <a class="acct" id="acct" href="account.html"><em id="ini">A</em><span id="nm">Account</span></a>
       </div>
     </div>
@@ -74,19 +76,20 @@
       <a class="it" href="cart.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg><span>Cart</span><b class="bdg" data-cart-count></b></a>
       <a class="it" href="address.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Address Book</span></a>
       <a class="it" href="coupons.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7zM9 15l6-6"/><circle cx="9.5" cy="9.5" r="1"/><circle cx="14.5" cy="14.5" r="1"/></svg><span>Coupon Card</span></a>
-      <a class="it" href="settings.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M10.3 2.5h3.4l.6 2.3a7.5 7.5 0 0 1 1.9 1.1l2.3-.7 1.7 2.9-1.7 1.6c.1.7.1 1.5 0 2.2l1.7 1.6-1.7 2.9-2.3-.7a7.5 7.5 0 0 1-1.9 1.1l-.6 2.3h-3.4l-.6-2.3a7.5 7.5 0 0 1-1.9-1.1l-2.3.7-1.7-2.9 1.7-1.6a7.5 7.5 0 0 1 0-2.2L3.8 8.1l1.7-2.9 2.3.7a7.5 7.5 0 0 1 1.9-1.1z"/></svg><span>Settings</span></a>
+      <a class="it" href="notifications.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 10h18c0-2-3-3-3-10M10 21h4"/></svg><span>Notifications</span></a><a class="it" href="settings.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M10.3 2.5h3.4l.6 2.3a7.5 7.5 0 0 1 1.9 1.1l2.3-.7 1.7 2.9-1.7 1.6c.1.7.1 1.5 0 2.2l1.7 1.6-1.7 2.9-2.3-.7a7.5 7.5 0 0 1-1.9 1.1l-.6 2.3h-3.4l-.6-2.3a7.5 7.5 0 0 1-1.9-1.1l-2.3.7-1.7-2.9 1.7-1.6a7.5 7.5 0 0 1 0-2.2L3.8 8.1l1.7-2.9 2.3.7a7.5 7.5 0 0 1 1.9-1.1z"/></svg><span>Settings</span></a>
     </div>
     <div class="drawer-signout"><a class="it out" id="so" href="account.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg><span id="sot">Sign In</span></a></div>
   </nav>
   <div class="toast-region" id="toastRegion" aria-live="polite"></div>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
+   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="js/firebase-config.js"></script>
   <script src="js/data.js"></script>
   <script src="js/shop-ui.js"></script>
   <script src="js/common.js"></script>
   <script src="js/orders.js"></script>
-</body>
+<script src="js/language.js"></script><script src="js/notification-badge.js"></script></body>
 </html>

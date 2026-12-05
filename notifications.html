@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Notifications · MS Shop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/store-footer.css">
+  <link rel="stylesheet" href="css/notifications.css">
+<script src="js/theme.js"></script><link rel="stylesheet" href="css/dark-theme.css">
+</head>
+<body class="notifications-shell">
+  <header class="hd">
+    <div class="row">
+      <button class="burger" id="open" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><i></i><i></i><i></i></button>
+      <a class="logo" href="index.html" aria-label="MS Shop home"><b>MS</b><span><span class="logo-prefix">MS</span> Shop</span></a>
+      <div class="acts">
+        <a class="cart" href="cart.html" aria-label="Cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg><i data-cart-count></i></a>
+        <a class="notification-link" href="notifications.html" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="notification-badge" data-unread-notifications aria-hidden="true"></span></a>
+        <a class="acct" id="acct" href="account.html"><em id="ini">A</em><span id="nm">Account</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="notifications-page" id="notifications-page">
+    <div class="notif-wrap">
+      <a class="back" href="index.html">← <span data-i18n="back">Back</span></a>
+      <header class="page-intro">
+        <p class="eyebrow">MS Shop</p>
+        <h1 data-i18n="title">Notifications</h1>
+        <p data-i18n="subtitle">Order updates, offers and important notices — all in one place.</p>
+      </header>
+
+      <div class="tabs" id="tabs" role="group" aria-label="Filter notifications">
+        <button class="tab active" type="button" data-filter="all"><svg class="ui-icon tab-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span data-i18n="fAll">All</span> <span class="n" data-count="all">0</span></button>
+        <button class="tab" type="button" data-filter="order"><svg class="ui-icon tab-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 7 9-4 9 4-9 4-9-4Zm0 0v10l9 4 9-4V7M12 11v10"/></svg><span data-i18n="fOrders">Orders</span> <span class="n" data-count="order">0</span></button>
+        <button class="tab" type="button" data-filter="offer"><svg class="ui-icon tab-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.6 13.4 13 21l-10-10V3h8l9.6 9.6a.6.6 0 0 1 0 .8Z"/><circle cx="7.5" cy="7.5" r="1"/></svg><span data-i18n="fOffers">Offers</span> <span class="n" data-count="offer">0</span></button>
+        <button class="tab" type="button" data-filter="wishlist"><svg class="ui-icon tab-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11a4.8 4.8 0 0 1 8.8-2.3 4.8 4.8 0 0 1 8.8 2.3Z"/></svg><span data-i18n="fWishlist">Wishlist</span> <span class="n" data-count="wishlist">0</span></button>
+        <button class="tab" type="button" data-filter="system"><svg class="ui-icon tab-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7h.01"/></svg><span data-i18n="fSystem">System</span> <span class="n" data-count="system">0</span></button>
+        <button class="tab" type="button" data-filter="settings" aria-controls="settingsPanel" aria-pressed="false"><svg class="ui-icon settings-gear" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1.02 1.44 1.09H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></button>
+      </div>
+
+      <div class="selection-toolbar" id="selectionToolbar" aria-label="Notification selection" hidden>
+        <label class="select-all-label"><input type="checkbox" id="selectAllNotifications"><span>Select all</span></label>
+        <button class="btn btn-ghost danger" id="deleteSelectedBtn" type="button" disabled><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3"/></svg><span>Delete</span></button>
+        <button class="selection-close" id="exitSelectionBtn" type="button" aria-label="Exit selection mode" title="Exit selection mode"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </div>
+      <section class="list" id="list" aria-label="Notifications" aria-live="polite"></section>
+      <section class="empty" id="emptyState" aria-live="polite" hidden>
+        <div class="empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 8-3 10h18c0-2-3-3-3-10ZM10 22h4"/></svg></div>
+        <h2 data-i18n="emptyTitle">No notifications yet</h2>
+        <p data-i18n="emptyText">When you place an order, get an offer or a price drops on your wishlist, it will appear here.</p>
+        <button class="btn btn-primary" id="restoreBtn" type="button">↩ <span data-i18n="restore">Show sample notifications again</span></button>
+      </section>
+
+      <section class="section" id="settingsPanel" aria-labelledby="setH" hidden>
+        <div class="section-head">
+                     <h2 id="setH"><svg class="ui-icon settings-gear" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1.02 1.44 1.09H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span data-i18n="setTitle">Notification Settings</span></h2>
+          <p data-i18n="setSub">Choose how MS Shop can reach you. Turn anything off anytime.</p>
+        </div>
+        <div class="toggle-row">
+          <div class="t-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 8-3 10h18c0-2-3-3-3-10ZM10 22h4"/></svg></div>
+          <div class="t-text"><b data-i18n="tPush">Push notifications</b><span data-i18n="tPushD">All notifications on this phone / browser</span></div>
+          <label class="switch"><input type="checkbox" id="swPush" data-pref="push" checked><span class="track"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="t-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 7 9-4 9 4-9 4-9-4Zm0 0v10l9 4 9-4V7M12 11v10"/></svg></div>
+          <div class="t-text"><b data-i18n="tOrder">Order updates</b><span data-i18n="tOrderD">Order placed, shipped, out for delivery &amp; delivered</span></div>
+          <label class="switch"><input type="checkbox" data-pref="orderUpdates" data-master="push" checked><span class="track"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="t-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13 21l-10-10V3h8l9.6 9.6a.6.6 0 0 1 0 .8Z"/><circle cx="7.5" cy="7.5" r="1"/></svg></div>
+          <div class="t-text"><b data-i18n="tOffer">Offers &amp; discounts</b><span data-i18n="tOfferD">Sales, coupons and special campaign alerts</span></div>
+          <label class="switch"><input type="checkbox" data-pref="offers" data-master="push" checked><span class="track"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="t-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11a4.8 4.8 0 0 1 8.8-2.3 4.8 4.8 0 0 1 8.8 2.3Z"/></svg></div>
+          <div class="t-text"><b data-i18n="tWish">Wishlist price drop</b><span data-i18n="tWishD">Alert when a favourite product gets cheaper or back in stock</span></div>
+          <label class="switch"><input type="checkbox" data-pref="wishlist" data-master="push" checked><span class="track"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="t-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-9 8.5 9.8 9.8 0 0 1-4-.8L3 21l1.8-4.2A8 8 0 0 1 3 11.5 8.5 8.5 0 0 1 12 3a8.5 8.5 0 0 1 9 8.5Z"/></svg></div>
+          <div class="t-text"><b data-i18n="tSms">SMS notifications</b><span data-i18n="tSmsD">Important order updates by SMS to your mobile number</span></div>
+          <label class="switch"><input type="checkbox" data-pref="sms" checked><span class="track"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="t-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div>
+          <div class="t-text"><b data-i18n="tEmail">Email notifications</b><span data-i18n="tEmailD">Order receipts, offers and account notices by email</span></div>
+          <label class="switch"><input type="checkbox" data-pref="email"><span class="track"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="t-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5ZM15.5 8.5a5 5 0 0 1 0 7M18 5a9 9 0 0 1 0 14"/></svg></div>
+          <div class="t-text"><b data-i18n="tSound">Notification sound</b><span data-i18n="tSoundD">Play a sound when a new notification arrives</span></div>
+          <label class="switch"><input type="checkbox" data-pref="sound" data-master="push" checked><span class="track"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="t-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/></svg></div>
+          <div class="t-text"><b data-i18n="tQuiet">Quiet hours</b><span data-i18n="tQuietD">Pause offer alerts at night (orders still come through)</span></div>
+          <select class="time-sel" id="quietHours" data-pref-value="quietHours" aria-label="Quiet hours">
+            <option value="10 PM – 8 AM">10 PM – 8 AM</option><option value="11 PM – 7 AM">11 PM – 7 AM</option><option value="12 AM – 8 AM">12 AM – 8 AM</option>
+          </select>
+          <label class="switch"><input type="checkbox" data-pref="quietEnabled"><span class="track"></span></label>
+        </div>
+      </section>
+      <p class="note" data-i18n="foot">This is page 2 of 3 — Settings • Notifications • Address. Payment is managed separately at checkout.</p>
+    </div>
+  </main>
+
+  <div class="toast" id="notificationToast" role="status" aria-live="polite"></div>
+
+  <footer class="ft">
+    <i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i>
+    <div class="in">
+      <div class="cols">
+        <div class="brand">
+          <div class="logo"><b>MS</b><span><span class="logo-prefix">MS</span> Shop</span></div>
+          <p class="about">Your everyday marketplace for products you’ll love. Great finds, honest prices, and delivery across Bangladesh.</p>
+          <div class="soc" id="soc">
+            <a id="s-facebook" href="#" target="_blank" rel="noopener" aria-label="Facebook" hidden><svg viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.77-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12z"/></svg></a>
+            <a id="s-instagram" href="#" target="_blank" rel="noopener" aria-label="Instagram" hidden><svg viewBox="0 0 24 24"><path d="M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9a5.5 5.5 0 0 1-5.5 5.5h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10z"/></svg></a>
+            <a id="s-youtube" href="#" target="_blank" rel="noopener" aria-label="YouTube" hidden><svg viewBox="0 0 24 24"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.76-1.77C18.25 5 12 5 12 5s-6.25 0-7.84.43A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.76 1.77C5.75 19 12 19 12 19s6.25 0 7.84-.43a2.5 2.5 0 0 0 1.76-1.77A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg></a>
+            <a id="s-tiktok" href="#" target="_blank" rel="noopener" aria-label="TikTok" hidden><svg viewBox="0 0 24 24"><path d="M16.6 2h-3.2v13.2a2.8 2.8 0 1 1-2.8-2.8c.3 0 .6 0 .8.1V9.2a6 6 0 1 0 5.2 5.9V8.6a7.3 7.3 0 0 0 4.2 1.3V6.7A4.2 4.2 0 0 1 16.6 2z"/></svg></a>
+            <a id="s-telegram" href="#" target="_blank" rel="noopener" aria-label="Telegram" hidden><svg viewBox="0 0 24 24"><path d="M21.9 3.6 2.6 11c-1.3.5-1.3 1.3-.2 1.6l4.9 1.5 1.9 5.8c.2.6.1.8.8.8.5 0 .7-.2 1-.5l2.4-2.3 4.9 3.6c.9.5 1.5.2 1.7-.8l3-14.3c.3-1.3-.5-1.9-1.6-1.5z"/></svg></a>
+          </div>
+        </div>
+        <nav aria-label="About MS Shop"><h3>About MS Shop</h3><ul><li><a href="index.html">Our story</a></li><li><a href="index.html#products">Shop all</a></li><li><a href="account.html">My account</a></li></ul></nav>
+        <nav aria-label="Customer service"><h3>Customer service</h3><ul><li><a href="orders.html">Order tracking</a></li><li><a href="index.html">Shipping &amp; delivery</a></li><li><a href="notifications.html">Notifications</a></li></ul></nav>
+        <nav aria-label="Policies"><h3>Policies</h3><ul><li><a href="index.html">Returns &amp; exchanges</a></li><li><a href="index.html">Privacy policy</a></li><li><a href="index.html">Terms &amp; conditions</a></li></ul></nav>
+        <div class="touch"><h3>Get in touch</h3><p>Need a hand? We’re here for you.</p><div class="row" id="r-email"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><a id="v-email" href="#">hello@msshop.com</a></div><div class="row" id="r-phone"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><a id="v-phone" href="#">+880 1700-000000</a></div><div class="row" id="r-address"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span id="v-address">Dhaka, Bangladesh</span></div></div>
+      </div>
+      <div class="bar"><span>© <span id="yr">2026</span> MS Shop. Made for everyday Bangladesh.</span><span>Secure shopping · Prices in Bangladeshi Taka (৳)</span></div>
+    </div>
+  </footer>
+  <div class="scrim" id="scrim" aria-hidden="true"></div>
+  <nav class="drawer" id="drawer" aria-label="Menu" aria-hidden="true">
+    <div class="dh"><a class="logo drawer-logo" href="index.html"><b>MS</b><span><span class="logo-prefix">MS</span> Shop</span></a><button class="x" id="close" type="button" aria-label="Close menu">×</button></div>
+    <div class="drawer-list">
+      <a class="it" href="profile.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>My Profile</span></a>
+      <a class="it" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/></svg><span>Home</span></a>
+      <a class="it" href="orders.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span>Orders</span></a>
+      <a class="it" href="wishlist.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/></svg><span>Wishlist / Favorites</span><b class="bdg" data-wishlist-count></b></a>
+      <a class="it" href="cart.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg><span>Cart</span><b class="bdg" data-cart-count></b></a>
+      <a class="it" href="address.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Address Book</span></a>
+      <a class="it" href="coupons.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7zM9 15l6-6"/><circle cx="9.5" cy="9.5" r="1"/><circle cx="14.5" cy="14.5" r="1"/></svg><span>Coupon Card</span></a>
+      <a class="it" href="notifications.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 10h18c0-2-3-3-3-10M10 21h4"/></svg><span>Notifications</span></a>
+      <a class="it" href="settings.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M10.3 2.5h3.4l.6 2.3a7.5 7.5 0 0 1 1.9 1.1l2.3-.7 1.7 2.9-1.7 1.6c.1.7.1 1.5 0 2.2l1.7 1.6-1.7 2.9-2.3-.7a7.5 7.5 0 0 1-1.9 1.1l-.6 2.3h-3.4l-.6-2.3a7.5 7.5 0 0 1-1.9-1.1l-2.3.7-1.7-2.9 1.7-1.6a7.5 7.5 0 0 1 0-2.2L3.8 8.1l1.7-2.9 2.3.7a7.5 7.5 0 0 1 1.9-1.1z"/></svg><span>Settings</span></a>
+    </div>
+    <div class="drawer-signout"><a class="it out" id="so" href="account.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg><span id="sot">Sign In</span></a></div>
+  </nav>
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
+   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/shop-ui.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/notifications.js"></script>
+<script src="js/language.js"></script><script src="js/notification-badge.js"></script></body>
+</html>

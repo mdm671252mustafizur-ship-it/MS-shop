@@ -2,7 +2,7 @@
 
 ## Project purpose
 
-MS Shop is a static, multi-page e-commerce storefront focused on everyday products. Product and order prices are presented in Bangladeshi Taka (৳); the active interface is English-first and includes Bangladesh-specific delivery locations and store details. There is no site-wide language selector in the active pages inspected.
+MS Shop is a static, multi-page e-commerce storefront focused on everyday products. Product and order prices are presented in Bangladeshi Taka (৳); pages include Bangladesh-specific delivery locations and store details. The interface supports English (the default) and Bengali through the shared `js/language.js` dictionary-based translator. The selected language is saved in browser storage and shared across pages; text without a translation entry remains in its original language.
 
 The customer experience includes product browsing and detail pages, search and sorting, cart and checkout, wishlist/favorites, coupon collection and application, saved addresses, profile, order history, settings, and a product Voucher Zone. An admin dashboard manages catalog, coupons, orders, feedback, delivery charges, customers, visitor demo data, and store contact settings.
 
@@ -21,10 +21,11 @@ This workspace is front-end HTML, CSS, and browser JavaScript. Firebase Auth, Fi
 | `coupons.html` | Collected coupon cards, Available/Expired filters, code entry, eligibility sorting for an order-origin visit, Apply behavior, return navigation, and theme controls. Loads `js/coupons.js`. |
 | `account.html` | Active sign-in/create-account page, password reset and Google sign-in; authentication logic is inline. |
 | `profile.html` | Profile details, avatar/cover controls, verification state, and admin link; page behavior is provided by `js/account.js`. |
-| `address.html` | Standalone customer address book with Bangladesh division/district selectors, inline address CRUD, search, default-address selection, validation, delete confirmation, counts, and toast feedback. The page currently keeps address records in JavaScript memory; it does not load `js/account.js` or persist changes itself. |
-| `orders.html` | Customer order history and reorder/details actions; `js/account.js` supplies the page behavior. |
+| `address.html` | Customer address book with Bangladesh division/district/upazila selectors, search, default selection, and create/edit/delete actions. Loads `js/account.js` and uses `ShopData.UserService`/`LocationService`; supported local or Firebase data paths persist records rather than keeping them only in page memory. |
+| `orders.html` | Customer order history with search/filter, status tracking, a placed-time cancellation countdown for eligible orders, order details, and WhatsApp support; `js/orders.js` supplies the page behavior. |
 | `wishlist.html` | Current dedicated wishlist/favorites page, with move-to-cart and remove/clear actions implemented inline. |
-| `settings.html` | Notification preferences and sign-out; `js/account.js` supplies the page behavior. |
+| `settings.html` | Full-viewport Settings card with Password & Security, Theme, Language, Rules, Help, Logout, and Admin Panel options. The Language selector persists English/Bengali in `msshop-language`; the shared `js/language.js` module applies dictionary translations on this and other pages. Several option rows remain placeholders. Logout uses `ShopData.UserService` and redirects to `account.html`; Admin Panel links to `admin.html`. |
+| `notifications.html` | Notifications inbox in the shared header/drawer/footer shell, with language support, light/dark/system theme, category counts, read/delete/restore actions, and persistent delivery preferences. It also loads the shared `js/language.js` translator. Page styles and inbox behavior are in `css/notifications.css` and `js/notifications.js`. |
 | `admin.html` | Admin sign-in gate and dashboard shell; `js/admin.js` provides the dashboard and data actions. |
 | `skeleton-loader.html` | Standalone loading-skeleton visual example; not part of the normal storefront flow. |
 | `dots-loader.html` | Standalone dots-loader visual example; runtime loading is handled by `js/shop-ui.js`. |
@@ -34,13 +35,16 @@ This workspace is front-end HTML, CSS, and browser JavaScript. Firebase Auth, Fi
 | File | Purpose and status |
 |---|---|
 | `js/firebase-config.js` | Publishes `window.MS_FIREBASE_CONFIG` for browser Firebase initialization. |
-| `js/data.js` | Shared `window.ShopData` adapter: products, cart, wishlist, orders, coupons, user/profile/address/settings data, Bangladesh location data, Firebase state, and local fallbacks. |
+| `js/data.js` | Shared `window.ShopData` adapter: Firebase initialization and product/cart/wishlist/order/coupon/user/location services with supported local fallbacks. `OrderService.create()` creates a six-character random `MS-XXXXXX` public ID after bounded collision checks and uses it as the Firestore document ID when connected. |
 | `js/shop-ui.js` | Shared loading skeleton/dots loader helpers used by pages. |
-| `js/common.js` | Shared customer drawer, account state, search behavior, badges, announcement dismissal, and footer contact/social hydration. |
+| `js/common.js` | Shared customer drawer, account state, search behavior, badges, announcement dismissal, and footer contact/social hydration. Language translation is handled separately by `js/language.js`. |
 | `js/home.js` | Storefront product loading/rendering, review statistics, product filters/sort, quick view, cart and wishlist actions. |
+| `js/language.js` | Shared English/Bengali dictionary translator for page text, common accessibility/placeholder attributes, and dynamically added content. Defaults to English, persists selection in `msshop-language`, and reacts to storage changes across tabs. |
 | `js/voucher-zone.js` | Connects the `[data-voucher-zone]` sections on the home/product pages to available/collectible offers. |
 | `js/coupons.js` | Coupons-page collection state, eligibility display/sort, manual Apply/code submission, sheet, return routing, and theme. |
-| `js/account.js` | Profile, address book, order history, account coupon listing, settings, and verification-related page behavior. |
+| `js/account.js` | Profile, address book, account coupon listing, settings, and verification-related page behavior. Order history is handled separately by `js/orders.js`. |
+| `js/orders.js` | My Orders rendering, search/filter, order ID display normalization, progress timeline, details sheet, WhatsApp support, and time-limited cancellation for eligible orders. |
+| `js/notifications.js` | Notifications-page theme controls, persisted inbox state, category counts and filters, read/delete/restore actions, saved delivery preferences, and inline SVG icons for cards/actions. Site language translation is provided by `js/language.js`. |
 | `js/admin.js` | Admin dashboard, demo data, products, coupons, customers, orders, review/comment moderation, visitor demo, delivery/thana charges, contact settings, and product image uploads. |
 | `js/cart-wishlist.js` | Older combined cart/wishlist/checkout implementation. It is not loaded by current `cart.html` or the current standalone `wishlist.html`; treat it as legacy unless a page explicitly loads it. |
 | `js/account-auth.js` | Separate older authentication implementation; current `account.html` uses its own inline auth logic and does not load this file. |
@@ -59,6 +63,8 @@ There are no `js/main.js`, `js/auth.js`, or `js/cart.js` files in the current wo
 | `css/brand.css` | Small shared logo-prefix rule. |
 | `css/store-footer.css` | Isolated shared footer styling for cart, product, and checkout pages (and pages that explicitly link it). |
 | `css/coupons.css` | Coupon-card page styling. |
+| `css/orders.css` | My Orders cards, progress tracker, cancellation countdown/actions, and order-details sheet styling. |
+| `css/notifications.css` | Notifications-page-only presentation, responsive notification cards and settings, scoped light/dark/system theme variables, and uniform currentColor-stroked SVG icon styling. |
 | `css/voucher-zone.css` | Voucher Zone carousel/track styling. |
 | `css/styles.css` | Present legacy/general stylesheet, not linked by the current page set described above. |
 
@@ -99,9 +105,19 @@ Cart, checkout, product details, account, and wishlist also contain substantial 
 
 ### Account and Admin Panel
 
-- Account pages cover profile, address management, order history, wishlist, and notification settings. The current standalone `address.html` implements its address form and CRUD inline, including required-field checks and Bangladeshi mobile validation (`01` followed by a valid 9-digit operator prefix and 8 digits). Address changes on that page are currently held in page memory and are not persisted across reloads. Other account data services may use Firebase or local fallback records; Firebase user-specific data is subject to Auth and Firestore rules.
+- Account pages cover sign-in, profile, saved addresses, orders, wishlist, coupons, and notification preferences. `address.html` uses `js/account.js`, `ShopData.UserService`, and Bangladesh `LocationService` selectors for address CRUD; supported local/Firebase service paths persist the address book. Firebase user-specific data remains subject to Auth and Firestore rules.
+- `settings.html` includes a working English/Bengali selector and logout; the chosen language is stored in `msshop-language` and applied across pages by `js/language.js`. Password & Security, Rules, and Help remain placeholder links; the Admin Panel destination has its own gate.
 - The Admin Panel exposes catalog and coupon CRUD, order status, customers, reviews/comments, visitor demo data, delivery rates, thana/upazila rates, and store contact/social settings. Client-side admin UI checks do not replace Firestore security rules.
-- The active order history supports order details and reorder. The current `js/account.js`/`orders.html` workspace does **not** implement a 30-minute customer cancellation countdown/action; the supplied Firestore rules contain a constrained cancellation status rule, but that is not itself a UI flow.
+
+### Recent UI updates
+
+- Customer-facing page headers include a notification bell beside the cart. The bell links to `notifications.html`, uses the specified outline SVG, and matches the cart control's size, shape, and background in light and dark themes.
+- A small red dot on the bell indicates unread notifications.
+- Back links on both `notifications.html` and `settings.html` lead to the home page (`index.html`).
+
+- The active `orders.html` page loads `js/orders.js` and uses the shared header/drawer/footer modules alongside `css/orders.css`. It renders order history without waiting indefinitely for asynchronous data: an initial cache/empty state is shown and the loader is released with a failsafe. Duplicate order records are deduplicated when local and remote data are combined.
+- Order IDs are displayed in the `MS-XXXXXX` format. The shared `ShopData.generateOrderId` generator uses bounded collision checks; the Orders page also normalizes IDs for display and search.
+- Order cards show the progress tracker (Placed, Pending, Confirmed, Shipped, Delivered) and **View details**. Eligible cards show a live 30-minute cancellation countdown based on `placedAt`, a **Cancel order** action, and a locked/expired state after the deadline. Cancellation is guarded by status and remaining time, confirmed by the customer, and persisted locally or to Firestore when configured. The order-details sheet has a centered close control and a **Need help on WhatsApp** action.
 
 ## Setup, preview, and Firebase
 
@@ -120,7 +136,8 @@ Cart, checkout, product details, account, and wishlist also contain substantial 
 | Coupons | `msshop-coupons` | `coupons/{couponId}` |
 | Collected/used coupons | `msshop-collected-coupons`, `msshop-used-coupons` | User subcollections `collectedCoupons` and `usedCoupons` |
 | Orders | `msshop-orders` | `orders/{orderId}` |
-| Profile/addresses/settings | Profile and settings use `msshop-profile` and `msshop-settings`; checkout uses `addrBook`, `addrSel`, and `ck`. The current standalone `address.html` does not read or write these keys; its address list is in-memory only. | `users/{uid}` (profile and address fields when accessed through supported account services) |
+| Profile/addresses/settings | Profile/address/account settings use their `UserService` local fallbacks (including `msshop-profile`, `msshop-addresses`, and `msshop-settings`); checkout also uses `addrBook`, `addrSel`, and `ck`. `address.html` uses the account service; Checkout keeps a separate address flow. | `users/{uid}` (profile and address fields when accessed through supported account services) |
 | Store settings | `msshop-store-settings` | `settings/site` |
+| Notifications inbox/preferences and site language | `msshop-notifications`, `msshop-notification-prefs`, `msshop-language` | Browser-local inbox/preferences and shared English/Bengali selection; no remote inbox backend is implemented. English is used when no saved language preference exists. |
 
 For exact key semantics, page flows, service methods, and maintenance constraints, see [`PROJECT_DETAILS.md`](PROJECT_DETAILS.md).

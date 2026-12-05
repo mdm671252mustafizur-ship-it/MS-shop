@@ -16,19 +16,22 @@
 | `account.html` | Sign-in, account create, password reset ও Google sign-in; বর্তমান auth logic inline। |
 | `profile.html` | প্রোফাইল/ছবি/verification UI; `js/account.js`। |
 | `address.html` | Address Book UI ও Bangladesh location selectors; `js/account.js` যুক্ত। |
-| `settings.html` | Notification settings ও sign-out UI; `js/account.js`। |
+| `settings.html` | Viewport-height Settings page; Back/Settings heading ও options. 550px পর্যন্ত page/card background, border ও shadow থাকে না। English/Bengali language selector `msshop-language`-এ পছন্দ সংরক্ষণ করে; shared `js/language.js` সব HTML পেজে dictionary-based translations প্রয়োগ করে (অমিল text ইংরেজিতেই থাকে)। Password & Security, Rules ও Help placeholder; logout `UserService.signOut()` করে `account.html`-এ redirect করে। Admin Panel `admin.html` link। `js/account.js` নয়, page-এর inline code এবং `js/language.js` ব্যবহৃত হয়। |
 | `admin.html` | Admin dashboard shell; data ও dashboard logic `js/admin.js`। |
 | `skeleton-loader.html` | Skeleton loader-এর standalone visual/demo। |
 | `dots-loader.html` | Dots loader-এর standalone visual/demo। |
+
+`settings.html`-এর inline CSS body-কে viewport height-এ রাখে এবং page scroll বন্ধ করে; 550px পর্যন্ত page/card background, border ও shadow সরানো হয়।
 
 ## ২. JavaScript ফাইল ও দায়িত্ব
 
 | ফাইল | কাজ / বর্তমান অবস্থা |
 |---|---|
 | `js/data.js` | কেন্দ্রীয় `window.ShopData` adapter: Firebase setup/auth, product/cart/wishlist/order/coupon/user/location service এবং localStorage fallback। |
-| `js/common.js` | Shared drawer open/close, account label/sign-out, search, cart/wishlist badges, footer contact/social settings hydration ও toast। |
+| `js/common.js` | Shared drawer open/close, account label/sign-out, search, cart/wishlist badges, footer contact/social settings hydration ও toast। Language translation আলাদা `js/language.js` module করে। |
 | `js/shop-ui.js` | Page skeleton overlay, skeleton dismissal (`showContent`) এবং dots loader তৈরি/সরানোর shared helper। |
 | `js/home.js` | Storefront পণ্য লোড/render, search/sort, quick view, favorites ও add-to-cart। |
+| `js/language.js` | Shared English/Bengali dictionary translator; saved language, dynamic text, common text attributes, and cross-tab preference changes সামলায়। Preference না থাকলে English default। |
 | `js/orders.js` | Orders page-এর load/render, order tabs/search, status/progress cards, details/timeline/payment, cancel confirmation, print ও reorder। Cache/Firebase order loading-ও এখানে। |
 | `js/account.js` | Profile, address, account coupon, settings এবং কিছু account-page order history behavior। Orders-এর পৃথক page (`orders.html`) বর্তমানে এই module-এর order renderer ব্যবহার করছে না। |
 | `js/admin.js` | Admin access gate, dashboard, products/coupons/orders/users/settings, order status, reviews/comments ও delivery configuration। |
@@ -67,26 +70,25 @@
 - Profile/address/settings: `UserService`, Firebase `users/{uid}` ও সংশ্লিষ্ট local fallback keys।
 - Store settings: `settings/site`, local fallback `msshop-store-settings`।
 
-## ৫. Orders/Order ID সংক্রান্ত গুরুত্বপূর্ণ পর্যবেক্ষণ
+## ৫. Orders/Order ID সংক্রান্ত পর্যবেক্ষণ
 
-1. `orders.html`-এ shared header/drawer/footer, `css/orders.css` এবং `js/orders.js` যুক্ত আছে। Drawer-এর Orders anchor `orders.html`-এ যায়।
-2. `js/orders.js`-এর বর্তমান implementation search field-এ order ID ও product name মিলিয়ে দেখে এবং details, print, cancel ও reorder flow পরিচালনা করে।
-3. বর্তমান `js/data.js`-এর `OrderService.create()` Firestore-এ `db.collection('orders').doc()` দিয়ে auto-generated document key নেয়; local mode-এ `MS-` + timestamp-এর শেষ ৮ digit বানায়। তাই **নতুন order-এর জন্য চাওয়া random `MS-XXXXXX` ID বর্তমানে বাস্তবায়িত নেই**।
-4. Orders UI order ID-কে raw `id` থেকে নেয়. Firestore auto key থাকলে long key card/details/WhatsApp-এ raw form-এ દેખাতে পারে. Case-insensitive clean-ID normalization/generation across checkout/admin/account-ийг current code-এ নিশ্চিত করা যায় না।
-5. Checkout create call-টি `js/cart-wishlist.js`-এ পাওয়া যায়, কিন্তু README অনুযায়ী বর্তমান `cart.html`/`checkout.html`-এর মূল submission logic inline; `checkout.html`-এর পূর্ণ inline script-কে এই inspection-এ অনুসরণ করা হয়নি। Order ID পরিবর্তনের আগে active checkout-এর `OrderService.create()` call confirm করতে হবে।
-6. `js/orders.js`-এ skeleton failsafe/cache flow আছে বলে source-এ দেখা যায়; `js/shop-ui.js` `#shopSkeleton` overlay যোগ করে, `showContent()` তা সরায়। Runtime Firebase delay/console error এখানে পরীক্ষা করা হয়নি।
+1. `orders.html`-এ shared header/drawer/footer, `css/orders.css` এবং `js/orders.js` যুক্ত আছে।
+2. Checkout-এর inline logic `ShopData.generateOrderId()` ব্যবহার করে; `js/data.js`-এ generatorটি ছয়-অক্ষরের random `MS-XXXXXX` ID বানায় এবং পরিচিত ID-এর সঙ্গে collision এড়ানোর চেষ্টা করে। Live checkout Firestore document ID হিসেবেও এই ID ব্যবহার করে।
+3. `OrderService.create()`-তেও একই generator ব্যবহৃত হয়। Local order `msshop-orders`-এ থাকে; Firebase order `orders` collection-এ সংরক্ষিত হয়।
+4. `js/orders.js` legacy ID-কে UI-তে normalize করে এবং order search/details/cancellation flow পরিচালনা করে।
+5. `js/orders.js`-এ cache/failsafe loader flow রয়েছে। এখানে code চালিয়ে Firebase বা browser runtime আচরণ পরীক্ষা করা হয়নি।
 
-## ৬. বিদ্যমান documentation ও অন্যান্য ফাইল
+## ৬. ভাষা ও documentation
 
-- `README.md` — project overview, page/file inventory, key flows ও storage summary। **Orders-এর বর্ণনা পুরোনো:** এটি `js/account.js`-কে orders page behavior বলে, কিন্তু বর্তমান `orders.html` সরাসরি `js/orders.js` load করে।
-- `PROJECT_DETAILS.md` — architecture, services, flows, storage/Firebase paths ও maintenance notes। এখানেও Orders implementation-এ `js/account.js` বলা আছে; বর্তমান page source-এর সঙ্গে আপডেট করা দরকার।
-- `file.md` — অতিরিক্ত project note/document; আলাদা করে content যাচাই না করে নির্দিষ্ট কাজ নির্ধারণ করা হয়নি।
+- `js/language.js` সব HTML পেজে যুক্ত। Settings-এর selector English/Bengali পছন্দ `msshop-language`-এ রাখে; কোনো saved preference না থাকলে English default। Bengali dictionary-তে না থাকা লেখা অপরিবর্তিত থাকে—এটি machine translation নয়।
+- `README.md` — project overview, page/file inventory, key flows ও storage summary।
+- `PROJECT_DETAILS.md` — architecture, services, flows ও storage/Firebase reference।
+- `PROJECT_FILE_REPORT.md` — workspace source inspection-ভিত্তিক বাংলা ফাইল রিপোর্ট; runtime পরীক্ষা করা হয়নি।
+- `file.md` — project file list।
 - `fayarbass.file` — Firestore security rules source; স্থানীয় ফাইল সম্পাদনা করলেই Firebase-এ deploy হয় না।
-- `cupons.txt` — coupon-সম্পর্কিত text file; এক লাইনের। Page/runtime logic `js/coupons.js` ও `js/data.js`-এ।
 
-## ৭. সংক্ষিপ্ত করণীয়
+## ৭. রক্ষণাবেক্ষণ নোট
 
-- Order ID feature চাইলে `js/data.js`-এর `OrderService.create()`-কে collision check/Firestore-safe create-সহ আপডেট করতে হবে; checkout যেন service-generated ID-টাই ব্যবহার করে তা যাচাই করতে হবে।
-- `js/orders.js`, `js/admin.js`, `js/account.js`-এ ID display/search/lookup একই formatter দিয়ে সমন্বয় করা উচিত; পুরোনো Firestore document key-ও backward-compatible রাখতে হবে।
-- README ও PROJECT_DETAILS-এর Orders implementation বর্ণনা `js/orders.js`-এ সংশোধন করা উচিত।
-- Report-এ লেখা “পর্যবেক্ষণ”গুলো source review-এর ফল; preview-তে চালিয়ে Firebase ও browser behavior আলাদাভাবে যাচাই করা প্রয়োজন।
+- নতুন UI string বাংলা করতে `js/language.js`-এর Bengali dictionary-তে সংশ্লিষ্ট English string-এর translation যোগ করুন। নতুন HTML পেজ হলে সেখানে `js/language.js` যুক্ত আছে কি না নিশ্চিত করুন।
+- Order ID বা order flow বদলালে checkout, `ShopData.generateOrderId()`, `OrderService` ও Orders UI-র display/search behavior একসঙ্গে পর্যালোচনা করুন।
+- এই রিপোর্ট source review-এর ভিত্তিতে; browser/Firebase runtime-এ পরীক্ষা করা ফল নয়.

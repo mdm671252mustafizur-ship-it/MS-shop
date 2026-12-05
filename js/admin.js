@@ -14,7 +14,7 @@ if(window.firebase&&firebaseConfig.apiKey&&!firebaseConfig.apiKey.startsWith("YO
     live=true;
   }catch(error){console.error("Firebase initialization failed.",error)}
 }
-let view="dash",D={products:[],orders:[],coupons:[],users:[],settings:{}},edit=null,couponEdit=null,q="",productImages=[],searchTimer;
+let view="dash",D={products:[],orders:[],coupons:[],users:[],settings:{},adminAttempts:[]},edit=null,couponEdit=null,q="",productImages=[],searchTimer,securityPane="",securityAttemptsLoading=false;
 const now=Date.now(),day=864e5;
 const DEMO={
   products:[
@@ -37,35 +37,62 @@ const localRead=(key,fallback)=>{try{const value=JSON.parse(localStorage.getItem
 function toast(message){const element=$("toast");element.textContent=message;element.classList.add("on");clearTimeout(toast.timer);toast.timer=setTimeout(()=>element.classList.remove("on"),2400)}
 function asRows(snapshot){return snapshot.docs.map(doc=>({id:doc.id,...doc.data()}))}
 async function load(){
-    const collections=["products","orders","coupons","users"];
+  const collections=["products","orders","coupons","users"];
+  const storageKeys={products:"msshop-products",orders:"msshop-orders",coupons:"msshop-coupons",users:"msshop-users"};
+  const readLocalRows=name=>localRead(storageKeys[name],[]);
+  const applyLocalFallback=()=>{
+    D.products=readLocalRows("products");
+    D.orders=readLocalRows("orders");
+    D.coupons=readLocalRows("coupons");
+    D.users=readLocalRows("users");
+    const settings=localRead("msshop-store-settings",{});
+    D.settings=settings&&typeof settings==="object"&&!Array.isArray(settings)?{...DEMO.settings,...settings}:{...DEMO.settings};
+    D.adminAttempts=localRead("msshop-admin-attempts",[]);
+    D.reviews=localRead("msshop-reviews",[]);
+    D.comments=localRead("msshop-comments",[]);
+  };
+
   if(!live){
     D=JSON.parse(JSON.stringify(DEMO));
     D.products=localRead("msshop-products",D.products);
     D.coupons=localRead("msshop-coupons",D.coupons);
     D.orders=localRead("msshop-orders",D.orders);
     D.settings={...D.settings,...localRead("msshop-store-settings",{})};
-    D.reviews=[];D.comments=[];
+    D.users=localRead("msshop-users",D.users);
+    D.reviews=localRead("msshop-reviews",[]);
+    D.comments=localRead("msshop-comments",[]);
+    D.adminAttempts=localRead("msshop-admin-attempts",[]);
     return;
   }
-  const results=await Promise.allSettled(collections.map(name=>db.collection(name).get()));
-  results.forEach((result,index)=>{
-    const name=collections[index];
-    if(result.status==="fulfilled")D[name]=asRows(result.value);
-    else{
-      const keys={products:"msshop-products",orders:"msshop-orders",coupons:"msshop-coupons",users:null};
-      D[name]=keys[name]?localRead(keys[name],[]):[];
-      toast("Could not read "+name+": "+(result.reason?.code||"Permission or connection error"));
-    }
-  });
+
   try{
-    const snapshot=await db.collection("settings").doc("site").get();
-    D.settings=snapshot.exists?snapshot.data():localRead("msshop-store-settings",{});
-  }catch(error){
-    D.settings=localRead("msshop-store-settings",{});
-    toast("Could not read site settings: "+(error?.code||"Permission or connection error"));
+    const results=await Promise.allSettled(collections.map(name=>db.collection(name).get()));
+    results.forEach((result,index)=>{
+      const name=collections[index];
+      try{D[name]=result.status==="fulfilled"?asRows(result.value):readLocalRows(name)}
+      catch{D[name]=readLocalRows(name)}
+    });
+
+    try{
+      const snapshot=await db.collection("settings").doc("site").get();
+      const settings=snapshot.exists?snapshot.data():null;
+      const localSettings=localRead("msshop-store-settings",{});
+      D.settings=settings&&typeof settings==="object"&&!Array.isArray(settings)?settings:
+        localSettings&&typeof localSettings==="object"&&!Array.isArray(localSettings)?{...DEMO.settings,...localSettings}:{...DEMO.settings};
+    }catch{
+      const localSettings=localRead("msshop-store-settings",{});
+      D.settings=localSettings&&typeof localSettings==="object"&&!Array.isArray(localSettings)?{...DEMO.settings,...localSettings}:{...DEMO.settings};
+    }
+
+    await loadCommentsAndReviews();
+    try{
+      const snapshot=await db.collection("admin_attempts").get();
+      const localAttempts=localRead("msshop-admin-attempts",[]);
+      D.adminAttempts=[...asRows(snapshot),...(Array.isArray(localAttempts)?localAttempts:[])].sort((a,b)=>timestamp(b.time??b.timestamp)-timestamp(a.time??a.timestamp));
+    }catch{const localAttempts=localRead("msshop-admin-attempts",[]);D.adminAttempts=Array.isArray(localAttempts)?localAttempts:[]}
+  }catch{
+    applyLocalFallback();
   }
-  if(!D.settings||Array.isArray(D.settings))D.settings={};
-  await loadCommentsAndReviews();
 }
 async function save(collection,id,data){
   window.ShopUI?.showDotsLoader("Saving changes…");
@@ -118,7 +145,8 @@ const V={
     return `<div class="stats">${stats.map((item,index)=>`<div class="glass stat stat-${index+1}"><small>${item[0]}</small><strong>${esc(item[1])}</strong></div>`).join("")}</div>
       <div class="two"><div class="glass pn"><h2>Sales, last 7 days</h2><div class="chart">${days.map(item=>`<div><span>${item.value?money(item.value):""}</span><i data-height="${Math.max(item.value/maximum*100,3)}"></i><span>${item.label}</span></div>`).join("")}</div></div>
       <div class="glass pn"><h2>Low stock</h2>${low.length?low.map(product=>`<p>${esc(product.name)} <span class="tag low-tag">${esc(product.stock)} left</span></p>`).join(""):`<p class="who">All products have enough stock.</p>`}</div></div>
-      <div class="glass pn"><h2>Recent orders</h2>${ordTable(D.orders.slice().sort((a,b)=>timestamp(b.createdAt)-timestamp(a.createdAt)).slice(0,5),false)}</div>`;
+      <div class="glass pn"><h2>Recent orders</h2>${ordTable(D.orders.slice().sort((a,b)=>timestamp(b.createdAt)-timestamp(a.createdAt)).slice(0,5),false)}</div>
+      <div class="glass pn"><h2>Attempt Record</h2>${D.adminAttempts?.length?`<div class="tw"><table><thead><tr><th>Time</th><th>Result</th></tr></thead><tbody>${D.adminAttempts.slice().sort((a,b)=>timestamp(b.time)-timestamp(a.time)).map(item=>`<tr class="row"><td>${timestamp(item.time)?new Date(timestamp(item.time)).toLocaleString("en-GB"):"Pending"}</td><td>${esc(item.result||"DENIED")}</td></tr>`).join("")}</tbody></table></div>`:`<p class="who">No attempts recorded.</p>`}</div>`;
   },
   orders(){
     const needle=q.trim().toLowerCase(),rows=D.orders.filter(order=>`${order.customer?.name||""} ${order.customer?.phone||""} ${order.status||""} ${order.id||""}`.toLowerCase().includes(needle)).sort((a,b)=>timestamp(b.createdAt)-timestamp(a.createdAt));
@@ -161,22 +189,45 @@ const V={
     const rates=readRates(D.settings?.deliveryRates),special=Object.entries(rates).filter(([key])=>key.split("|").length===3);
     return `<div class="glass pn"><h2>Thana / Upazila charge</h2><p class="who">Create an exact location-specific rate. It overrides district, division, and default rates for that location.</p><div class="fg" id="rateLocation"><div><label for="rateDivision">Division</label><select name="division" id="rateDivision"><option value="">Select division</option></select></div><div><label for="rateDistrict">District</label><select name="district" id="rateDistrict"><option value="">Select district</option></select></div><div><label for="rateUpazila">Thana / Upazila</label><select name="upazila" id="rateUpazila"><option value="">Select thana / upazila</option></select></div>${field("rateCharge","Delivery charge (৳)","","number","min=0 step=0.01")}</div><div class="acts field-actions-top"><button class="btn" id="saveRate">Save thana charge</button></div></div><div class="glass pn"><h2>Specific thana rates</h2>${special.length?`<div class="rate-list">${special.map(([key,value])=>`<div class="rate-row"><span class="rate-key">${esc(key)} <b>${money(typeof value==="object"?value.charge:value)}</b></span><button class="btn s d" data-rate-remove="${esc(key)}">Remove</button></div>`).join("")}</div>`:`<p class="who">No thana-specific rates configured.</p>`}</div>`;
   },
-  contact(){
+    contact(){
     const settings=D.settings||{};
     return `<div class="glass pn"><h2>Contact information</h2><div class="fg">${field("phone","Phone number",settings.phone)}${field("whatsapp","WhatsApp number",settings.whatsapp)}${field("email","Email",settings.email,"email")}${field("address","Address",settings.address)}${field("facebook","Facebook link",settings.facebook,"url")}${field("youtube","YouTube link",settings.youtube,"url")}${field("tiktok","TikTok link",settings.tiktok,"url")}${field("instagram","Instagram link",settings.instagram,"url")}${field("telegram","Telegram link",settings.telegram,"url")}</div><div class="acts field-actions-top"><button class="btn" id="save">Save contact information</button></div></div>`;
-  }
+  },
+  security(){return "";}
  };
- let commentsTab="reviews",commentsFilter="All",visibleComments=[],visitorPeriod="7 days";
+      V.security=function(){
+    const neural=D.settings?.neuralLock||{},attempts=(D.adminAttempts||[]).slice().sort((a,b)=>timestamp(b.time??b.timestamp)-timestamp(a.time??a.timestamp));
+    const count=attempts.filter(item=>String(item.status||item.result||"DENIED")!=="UNLOCKED").length;
+    const back='<button class="security-back" type="button" data-security-back>‹ <span>Security</span></button>';
+    const iconPin='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h.01M15 7h.01M9 11h.01M15 11h.01M12 15h.01"/></svg>';
+    let panel="";
+    if(securityPane==="pin")panel=`${back}<section class="security-card"><h3>Change Neural Lock PIN</h3><p class="security-help">Only a SHA-256 PIN hash is stored. Choose a new 4-digit PIN.</p><div class="security-form">${field("securityPin","New 4-digit PIN","","password",'inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="new-password"')}${field("securityPinConfirm","Confirm new PIN","","password",'inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="new-password"')}</div><div class="security-actions"><button class="btn" id="saveSecurity">Save PIN</button></div></section>`;
+    else if(securityPane==="lockout")panel=`${back}<section class="security-card"><h3>Lockout Settings</h3><p class="security-help">The Neural Lock allows 2 incorrect PIN attempts, then locks for 25 seconds.</p></section>`;
+    else if(securityPane==="attempts")panel=`${back}<section class="security-card"><div class="security-card-heading"><div><h3>Attempt Record</h3><p class="security-help">${count} failed PIN attempts recorded.</p></div><button class="security-action" type="button" data-security-refresh>Refresh</button></div><div class="security-actions"><button class="btn s d" type="button" data-clear-attempts>Clear attempt logs</button></div>${securityAttemptsLoading?'<p class="who">Loading records…</p>':attempts.length?`<div class="tw security-table"><table><thead><tr><th>Time</th><th>PIN entered</th><th>Result</th></tr></thead><tbody>${attempts.map(item=>{const time=item.time??item.timestamp;return `<tr><td>${timestamp(time)?new Date(timestamp(time)).toLocaleString("en-GB"):"Pending"}</td><td>${item.pin?esc(item.pin):"—"}</td><td><span class="security-result">${esc(item.status||item.result||"DENIED")}</span></td></tr>`}).join("")}</tbody></table></div>`:'<p class="who">No attempts recorded.</p>'}</section>`;
+    else if(securityPane==="status")panel=`${back}<section class="security-card"><h3>Security Status</h3><p class="security-help">Admin authentication: signed in.</p><p class="security-help">Neural Lock PIN: ${neural.pinHash||neural.neuralPinHash?"configured":"not configured"}.</p><p class="security-help">Secure browser context: ${window.isSecureContext?"available":"unavailable"}.</p></section>`;
+    else if(securityPane==="backup")panel=`${back}<section class="security-card"><h3>Backup</h3><p class="security-help">Export store data and security records. PIN hashes and entered PIN values are excluded.</p><div class="security-actions"><button class="btn" id="exportSecurityBackup">Export data</button></div></section>`;
+    else panel=`<section class="security-card security-options"><div class="security-row"><span class="security-icon">${iconPin}</span><span class="security-row-copy"><b>Neural Lock PIN</b><small>Change the admin PIN</small></span><button type="button" class="security-action" data-security-open="pin">Change ›</button></div><div class="security-row"><span class="security-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="security-row-copy"><b>Lockout Settings</b><small>2 wrong PIN attempts · 25 seconds</small></span><button type="button" class="security-action" data-security-open="lockout">Edit ›</button></div><div class="security-row"><span class="security-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8l4 4v14H4V3h4Z"/><path d="M8 3v5h8V3M8 13h8M8 17h5"/></svg></span><span class="security-row-copy"><b>Attempt Record</b><small>${count} failed PIN attempts</small></span><button type="button" class="security-action" data-security-open="attempts">View ›</button></div><div class="security-row"><span class="security-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg></span><span class="security-row-copy"><b>Security Status</b><small>Review authentication and browser status</small></span><button type="button" class="security-action" data-security-open="status">View ›</button></div><div class="security-row"><span class="security-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></span><span class="security-row-copy"><b>Backup</b><small>Export store backup and audit records</small></span><button type="button" class="security-action" data-security-open="backup">Export ›</button></div></section>`;
+    return `<div class="security-page"><section class="security-banner"><span class="security-banner-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg></span><div><h2>Security</h2><p>Admin Dashboard · MS Shop</p></div></section>${panel}</div>`;
+  };
+let commentsTab="reviews",commentsFilter="All",visibleComments=[],visitorPeriod="7 days";
  const visitorWindows={"Today":()=>{const date=new Date();date.setHours(0,0,0,0);return date.getTime()},"7 days":()=>visitorWindows.Today()-6*day,"30 days":()=>visitorWindows.Today()-29*day};
- async function loadCommentsAndReviews(){
+  async function loadCommentsAndReviews(){
    const reviews=[],comments=[];
-   await Promise.all(D.products.map(async product=>{
+   if(!live){
+     D.reviews=localRead("msshop-reviews",[]);
+     D.comments=localRead("msshop-comments",[]);
+     return;
+   }
+   await Promise.all((Array.isArray(D.products)?D.products:[]).map(async product=>{
      for(const [collection,target] of [["reviews",reviews],["comments",comments]]){
-       try{const snapshot=await db.collection("products").doc(String(product.id)).collection(collection).get();snapshot.docs.forEach(doc=>target.push({id:doc.id,pid:String(product.id),pname:product.name,...doc.data()}))}
-       catch(error){toast("Could not read "+collection+": "+(error.code||"Permission or connection error"))}
+       try{
+         const snapshot=await db.collection("products").doc(String(product.id)).collection(collection).get();
+         snapshot.docs.forEach(doc=>target.push({id:doc.id,pid:String(product.id),pname:product.name,...doc.data()}));
+       }catch{}
      }
    }));
-   D.reviews=reviews;D.comments=comments;
+   D.reviews=reviews.length?reviews:localRead("msshop-reviews",[]);
+   D.comments=comments.length?comments:localRead("msshop-comments",[]);
  }
  function commentTime(value){return timestamp(value)}
  function commentDate(value){const time=commentTime(value);return time?new Date(time).toLocaleString("en-GB"):"Date unavailable"}
@@ -235,19 +286,61 @@ const V={
  function readRates(value){if(typeof value==="string"){try{value=JSON.parse(value)}catch{return{}}}return value&&typeof value==="object"&&!Array.isArray(value)?{...value}:{}}
 function renderGallery(){return productImages.map((url,index)=>`<div class="gi${index===0?" main":""}"><img src="${esc(url)}" alt="Product image ${index+1}">${index===0?'<span class="gi-main-label">Main</span>':""}<div class="gx"><button type="button" data-main-image="${index}" aria-label="Set image as main">★</button><button type="button" data-remove-image="${index}" aria-label="Remove image">×</button></div></div>`).join("")}
 function setMenu(open){$("menu").classList.toggle("open",open);$("scrim").classList.toggle("on",open);$("burger").setAttribute("aria-expanded",String(open))}
+ async function loadSecurityAttempts(){
+       securityAttemptsLoading=true;render();
+   const localAttempts=localRead("msshop-admin-attempts",[]);
+   let rows=Array.isArray(localAttempts)?localAttempts:[];
+   if(live){try{const snapshot=await db.collection("admin_attempts").get();rows=[...asRows(snapshot),...rows]}catch{}}
+   const seen=new Set();
+   D.adminAttempts=rows.filter(item=>{const key=item.id||`${timestamp(item.time??item.timestamp)}|${item.attemptNumber||""}|${item.result||item.status||""}`;if(seen.has(key))return false;seen.add(key);return true}).sort((a,b)=>timestamp(b.time??b.timestamp)-timestamp(a.time??a.timestamp));
+   securityAttemptsLoading=false;render();
+ }
 function render(){
-  const titles={dash:"Dashboard",orders:"Orders",products:"Products",coupons:"Coupons",users:"Customers",visitors:"Visitors",comments:"Comments & Reviews",delivery:"Delivery Charge",thana:"Thana Charge",contact:"Contact Info"};
+  const titles={dash:"Dashboard",orders:"Orders",products:"Products",coupons:"Coupons",users:"Customers",visitors:"Visitors",comments:"Comments & Reviews",delivery:"Delivery Charge",thana:"Thana Charge",contact:"Contact Info",security:"Security"};
   $("title").textContent=titles[view]||"Dashboard";
   document.querySelectorAll("#menu .nav[data-v]").forEach(button=>button.setAttribute("aria-current",button.dataset.v===view?"true":"false"));
-  $("view").innerHTML=(V[view]||V.dash)();
+    $("view").innerHTML=(V[view]||V.dash)();
   $("view").querySelectorAll(".chart i[data-height]").forEach(bar=>{bar.style.height=`${bar.dataset.height}%`});
+  
   bindView();
 }
 function appendImage(url){const clean=String(url||"").trim();if(!clean)return false;if(productImages.length>=7){toast("You can add up to 7 images");return false}if(!productImages.includes(clean))productImages.push(clean);return true}
 function bindView(){
   if(view==="orders"&&$("q"))$("q").oninput=event=>{q=event.target.value;clearTimeout(searchTimer);searchTimer=setTimeout(render,120)};
-  if(view==="comments")bindCommentsView();
+    if(view==="comments")bindCommentsView();
   if(view==="visitors")bindVisitorsView();
+    if(view==="security"){
+    document.querySelectorAll("[data-security-open]").forEach(button=>button.onclick=()=>{
+      securityPane=button.dataset.securityOpen;render();if(securityPane==="attempts")loadSecurityAttempts();
+    });
+    $("view").querySelector("[data-security-back]")?.addEventListener("click",()=>{securityPane="";render()});
+    $("view").querySelector("[data-security-refresh]")?.addEventListener("click",loadSecurityAttempts);
+    $("view").querySelector("[data-clear-attempts]")?.addEventListener("click",async()=>{
+      if(!confirm("Clear saved attempt records?"))return;
+      try{localStorage.removeItem("msshop-admin-attempts")}catch{}
+      if(live){try{const snapshot=await db.collection("admin_attempts").get();await Promise.allSettled(snapshot.docs.map(doc=>doc.ref.delete()))}catch{}}
+      D.adminAttempts=[];toast("Attempt records cleared");render();
+    });
+    const saveButton=$("saveSecurity");
+    if(saveButton)saveButton.onclick=async()=>{
+      const pin=$("f-securityPin")?.value.trim()||"",confirmation=$("f-securityPinConfirm")?.value.trim()||"";
+      if(!/^\d{4}$/.test(pin)||pin!==confirmation)return toast("Enter and confirm the same 4-digit PIN");
+      saveButton.disabled=true;
+      try{
+        const neuralLock={pinHash:await window.AdminNeuralLock.hashPin(pin),maxFails:2,lockSeconds:25};
+        if(live)await db.collection("settings").doc("site").set({neuralLock},{merge:true});
+        D.settings={...(D.settings||{}),neuralLock};try{localStorage.setItem("msshop-store-settings",JSON.stringify(D.settings))}catch{}
+        toast("New PIN saved securely");securityPane="";render();
+      }catch(error){toast("Could not save PIN: "+(error.code?error.code+": ":"")+(error.message||"Unknown error"));saveButton.disabled=false}
+    };
+    $("exportSecurityBackup")?.addEventListener("click",()=>{
+      const settings=JSON.parse(JSON.stringify(D.settings||{}));if(settings.neuralLock){delete settings.neuralLock.pinHash;delete settings.neuralLock.neuralPinHash}
+      const audit=(Array.isArray(localRead("msshop-admin-attempts",[]))?localRead("msshop-admin-attempts",[]):[]).map(item=>{const copy={...item};delete copy.pin;return copy});
+      const backup={exportedAt:new Date().toISOString(),products:D.products,orders:D.orders,coupons:D.coupons,customers:D.users,settings,securityAttempts:audit};
+      const url=URL.createObjectURL(new Blob([JSON.stringify(backup,null,2)],{type:"application/json"})),link=document.createElement("a");link.href=url;link.download=`ms-shop-backup-${new Date().toISOString().slice(0,10)}.json`;link.click();URL.revokeObjectURL(url);toast("Backup exported");
+    });
+  }
+
   if(view==="products"){
     $("addurl").onclick=()=>{const textarea=$("urls"),urls=textarea.value.split(/\r?\n/).map(value=>value.trim()).filter(Boolean);let changed=false;for(const url of urls){if(productImages.length>=7)break;changed=appendImage(url)||changed}if(changed){textarea.value="";$("gal").innerHTML=renderGallery();$("upst").textContent="Image links added to the gallery.";toast("Image links added")}else if(urls.length)toast("Only up to 7 different images are allowed")};
     $("gal").onclick=event=>{const mainButton=event.target.closest("[data-main-image]"),removeButton=event.target.closest("[data-remove-image]");if(mainButton){const[index]=[Number(mainButton.dataset.mainImage)];productImages.unshift(productImages.splice(index,1)[0]);$("gal").innerHTML=renderGallery()}else if(removeButton){productImages.splice(Number(removeButton.dataset.removeImage),1);$("gal").innerHTML=renderGallery()}};
@@ -365,10 +458,10 @@ async function uploadProductImage(event){
 }
 $("burger").onclick=()=>setMenu(!$("menu").classList.contains("open"));
 $("scrim").onclick=()=>setMenu(false);
-document.querySelectorAll("#menu .nav[data-v]").forEach(button=>button.onclick=()=>{view=button.dataset.v;edit=null;couponEdit=null;q="";setMenu(false);render()});
+document.querySelectorAll("#menu .nav[data-v]").forEach(button=>button.onclick=()=>{view=button.dataset.v;edit=null;couponEdit=null;q="";securityPane="";setMenu(false);render()});
 $("g-btn").onclick=async()=>{
   $("g-err").textContent="";const email=$("g-email").value.trim(),password=$("g-pass").value;
-  if(!live){try{localStorage.setItem("notrack","1")}catch{}$("gate").hidden=true;$("app").hidden=false;$("who").textContent="Demo mode";await load();render();return}
+  if(!live){try{localStorage.setItem("notrack","1")}catch{}window.AdminNeuralLock.open("Demo mode");return}
   try{await auth.signInWithEmailAndPassword(email,password)}catch(error){$("g-err").textContent=error.message||"Sign in failed"}
 };
 $("g-pass").addEventListener("keydown",event=>{if(event.key==="Enter")$("g-btn").click()});
@@ -376,7 +469,8 @@ $("out").onclick=async()=>{setMenu(false);if(live)try{await auth.signOut()}catch
 if(live){
   auth.onAuthStateChanged(async user=>{
     const email=(user?.email||"").toLowerCase();
-         if(user&&email===ADMIN_EMAIL.toLowerCase()&&user.emailVerified){try{localStorage.setItem("notrack","1")}catch{}$("g-err").textContent="";$("gate").hidden=true;$("app").hidden=false;$("who").textContent=user.email;try{await load();render()}catch(error){toast("Could not load admin data");console.error("Admin data load failed.")}finally{window.ShopUI?.showContent()}}
-     else{window.ShopUI?.showContent();$("app").hidden=true;$("gate").hidden=false;if(user){$("g-err").textContent=email!==ADMIN_EMAIL.toLowerCase()?"Access denied: admin email only.":"Verify the admin email before signing in.";if(email!==ADMIN_EMAIL.toLowerCase())auth.signOut().catch(()=>{})}}
+                                      if(user&&email===ADMIN_EMAIL.toLowerCase()&&user.emailVerified){try{localStorage.setItem("notrack","1")}catch{}$("g-err").textContent="";$("app").hidden=true;$("neuralLock").hidden=true;window.AdminNeuralLock.open(user.email);window.ShopUI?.showContent()}
+
+           else{window.ShopUI?.showContent();$("app").hidden=true;$("neuralLock").hidden=true;$("gate").hidden=false;if(user){$("g-err").textContent=email!==ADMIN_EMAIL.toLowerCase()?"Access denied: admin email only.":"Verify the admin email before signing in.";if(email!==ADMIN_EMAIL.toLowerCase())auth.signOut().catch(()=>{})}}
   });
 }

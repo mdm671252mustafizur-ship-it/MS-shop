@@ -21,6 +21,7 @@
 .dv{width:min(100%,clamp(180px,60%,420px));min-height:clamp(24px,3.2vh,30px);padding:clamp(4px,calc(.2vw + .25vh + 2px),7px) clamp(7px,calc(.25vw + .35vh + 4px),10px);gap:clamp(5px,.6vw,8px);font-size:clamp(12px,calc(.22vw + .22vh + 9px),14px);line-height:1.25}
 .dv svg{width:clamp(13px,calc(.35vw + .45vh + 8px),16px);height:clamp(13px,calc(.35vw + .45vh + 8px),16px)}
 </style>
+<script src="js/theme.js"></script><link rel="stylesheet" href="css/dark-theme.css">
 </head>
 <body>
 <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
@@ -50,6 +51,7 @@
 </footer>
 <div id="toast" role="status"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="js/firebase-config.js"></script><script src="js/data.js"></script><script src="js/shop-ui.js"></script><script src="js/common.js"></script><script src="js/voucher-zone.js"></script>
@@ -89,5 +91,5 @@ function mount(p){P=p;document.title=p.name+" – MS Shop";$("app").innerHTML=vi
 async function start(){if(live)user=await D.currentUser();const id=new URLSearchParams(location.search).get("id");if(!id){notFound();window.ShopUI?.showContent();return}try{const product=await D.ProductService.getById(id);if(!product){notFound();window.ShopUI?.showContent();return}P=product;try{favs=new Set((await D.WishlistService.get()).map(String))}catch(e){}mount(product);const list=await D.ProductService.getAll();related(list)}catch(e){$("app").innerHTML="";toast("Could not load product");window.ShopUI?.showContent()}if(live)auth.onAuthStateChanged(async u=>{user=u&&!u.isAnonymous?u:null;try{favs=new Set((await D.WishlistService.get()).map(String));if(P)mount(P)}catch(e){}})}
 start();
 </script>
-</body>
+<script src="js/language.js"></script></body>
 </html>
